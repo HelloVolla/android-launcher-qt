@@ -9,4 +9,4 @@
 	url = https://github.com/mozilla/readability.git
 [submodule "vendor/volla_assistant_native"]
 	path = vendor/volla_assistant_native
-	url = https://github.com/HelloVolla/volla_assistant_native.git
+	url = git@github.com:HelloVolla/volla_assistant_native.git
