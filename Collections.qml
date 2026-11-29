@@ -149,6 +149,9 @@ LauncherPage {
              if (contentY < -80) {
                 console.debug("Collections | Trigger: Pull > 80px (ContentY: " + contentY + ")")
 
+                if (mainView.useVibration) {
+                    AN.SystemDispatcher.dispatch("volla.launcher.vibrationAction", {"duration": mainView.vibrationDuration})
+                }
                 if (textInputField) {
                     Qt.callLater(function() {
                         if (textInputField.activeFocus) {
@@ -199,6 +202,7 @@ LauncherPage {
                 color: mainView.fontColor
                 placeholderTextColor: "darkgrey"
                 font.pointSize: mainView.largeFontSize
+                onActiveFocusChanged: mainView.trackSearchFieldFocus(textField, activeFocus)
                 background: Rectangle {
                     color:  mainView.backgroundOpacity === 1.0 ? mainView.backgroundColor : "transparent"
                     border.color: "transparent"
