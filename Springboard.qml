@@ -54,18 +54,6 @@ LauncherPage {
         }
     }
 
-    Connections {
-        target: Qt.inputMethod
-
-        onKeyboardRectangleChanged: {
-            console.debug("Springboard | Keyboard rectangle: " + Qt.inputMethod.keyboardRectangle + ", focus: " + textInputArea.activeFocus)
-            if (Qt.rect(0, 0, 0, 0) === Qt.inputMethod.keyboardRectangle && textInputArea.activeFocus) {
-                console.debug("Springboard | Reactivate keyboard")
-                Qt.inputMethod.show()
-            }
-        }
-    }
-
     function updateShortcuts(actions) {
         shortcutMenu.updateShortcuts(actions)
     }
@@ -142,12 +130,15 @@ LauncherPage {
     ListView {
         id: listView
         anchors.fill: parent
-        headerPositioning: mainView.backgroundOpacity === 1.0 ? ListView.OverlayHeader : ListView.InlineHeader
+        headerPositioning: ListView.InlineHeader
 
         onMovementEnded: {
              if (contentY < -80) {
                 console.debug("Springboard | Trigger: Pull > 80px (ContentY: " + contentY + ")")
 
+                if (mainView.useVibration) {
+                    AN.SystemDispatcher.dispatch("volla.launcher.vibrationAction", {"duration": mainView.vibrationDuration})
+                }
                 if (textInputArea) {
                     Qt.callLater(function() {
                         if (textInputArea.activeFocus) {
@@ -220,6 +211,7 @@ LauncherPage {
                         background: Rectangle { color: "transparent"; border.color: "transparent" }
 
                         onActiveFocusChanged: {
+                            mainView.trackSearchFieldFocus(textArea, activeFocus)
                             headline.color = textArea.activeFocus ? "grey" : mainView.fontColor
                         }
 

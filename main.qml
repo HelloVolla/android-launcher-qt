@@ -258,10 +258,39 @@ ApplicationWindow {
 
         property var vibrationDuration: 50
         property bool useVibration: settings.useHapticMenus
+        property var activeSearchField: null
+        property bool inputMethodWasVisible: Qt.inputMethod.keyboardRectangle.height > 0
+        property bool dismissingSearchField: false
         property bool useColoredIcons: settings.useColoredIcons
         property bool isTablet: Screen.desktopAvailableWidth > 520
         property bool useLeftHandedMenu: settings.leftHandedMenu
         property int maxTitleLength: 120
+
+        function trackSearchFieldFocus(field, focused) {
+            if (focused) {
+                activeSearchField = field
+            } else if (activeSearchField === field) {
+                activeSearchField = null
+            }
+        }
+
+        Connections {
+            target: Qt.inputMethod
+
+            onKeyboardRectangleChanged: {
+                var keyboardVisible = Qt.inputMethod.keyboardRectangle.height > 0
+                var keyboardWasVisible = mainView.inputMethodWasVisible
+                mainView.inputMethodWasVisible = keyboardVisible
+
+                if (keyboardWasVisible && !keyboardVisible
+                        && mainView.activeSearchField
+                        && mainView.activeSearchField.activeFocus) {
+                    mainView.dismissingSearchField = true
+                    mainView.activeSearchField.focus = false
+                    mainView.dismissingSearchField = false
+                }
+            }
+        }
 
         property string searchEngineName
         property string searchEngineUrl
