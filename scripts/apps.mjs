@@ -5,10 +5,25 @@ WorkerScript.onMessage = function(message) {
     apps.forEach(function(app, i) {
         apps[i].label = app.package in labelMap && app.shortcutId === undefined
                 ? qsTr(labelMap[app.package]) : app.label
-        apps[i].itemId = app.shortcutId !== undefined ? app.shortcutId : app.appId
+        apps[i].itemId = app.shortcutId !== undefined && app.shortcutId.length > 0
+                ? app.shortcutId : app.appId !== undefined && app.appId.length > 0
+                ? app.appId : app.package
+    })
+
+    var appOrder = message.appOrder || []
+    var orderIndex = {}
+    appOrder.forEach(function(itemId, index) {
+        orderIndex[itemId] = index
     })
 
     apps.sort(function(a, b) {
+        var aOrder = orderIndex[a.itemId]
+        var bOrder = orderIndex[b.itemId]
+        if (aOrder !== undefined || bOrder !== undefined) {
+            if (aOrder === undefined) return 1
+            if (bOrder === undefined) return -1
+            if (aOrder !== bOrder) return aOrder - bOrder
+        }
         if (a.label.toLowerCase() < b.label.toLowerCase())
             return -1;
         if (a.label.toLowerCase() > b.label.toLowerCase())

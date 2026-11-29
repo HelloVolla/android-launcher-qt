@@ -43,7 +43,38 @@
     <message>
         <location filename="../AppGrid.qml" line="313"/>
         <source>Filter apps</source>
-        <translation type="unfinished">Filtere Apps</translation>
+        <translation>Apps filtern</translation>
+    </message>
+    <message>
+        <source>Press and hold, then drag apps</source>
+        <translation>Zum Verschieben eine App lange drücken und ziehen</translation>
+    </message>
+    <message>
+        <source>Create app group</source>
+        <translation>App-Gruppe erstellen</translation>
+    </message>
+    <message>
+        <source>Drag apps here</source>
+        <translation>Apps hierher ziehen</translation>
+    </message>
+    <message>
+        <source>A group with this name already exists.</source>
+        <translation>Eine Gruppe mit diesem Namen existiert bereits.</translation>
+    </message>
+    <message>
+        <location filename="../AppGrid.qml" line="334"/>
+        <source>Arrange alphabetically</source>
+        <translation>Alphabetisch anordnen</translation>
+    </message>
+    <message>
+        <location filename="../AppGrid.qml" line="473"/>
+        <source>Arrange apps</source>
+        <translation>Apps anordnen</translation>
+    </message>
+    <message>
+        <location filename="../AppGrid.qml" line="374"/>
+        <source>Done arranging apps</source>
+        <translation>Anordnen abschließen</translation>
     </message>
     <message>
         <location filename="../AppGrid.qml" line="417"/>
@@ -78,9 +109,8 @@
         <translation type="unfinished">Lesezeichen entfernen</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="530"/>
         <source>Add to new group</source>
-        <translation type="unfinished">Zu neuer Gruppe hinzufügen</translation>
+        <translation>Zu neuer Gruppe hinzufügen</translation>
     </message>
     <message>
         <location filename="../AppGrid.qml" line="552"/>
