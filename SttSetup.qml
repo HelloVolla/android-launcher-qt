@@ -16,6 +16,12 @@ Dialog {
     modal: true
     dim: false
     closePolicy: Popup.NoAutoClose
+    onAboutToShow: AN.SystemDispatcher.dispatch(
+                  "volla.launcher.androidWidget.modalVisibility",
+                  {"id": "stt-setup", "visible": true})
+    onClosed: AN.SystemDispatcher.dispatch(
+                  "volla.launcher.androidWidget.modalVisibility",
+                  {"id": "stt-setup", "visible": false})
 
     property var fontSize
     property int innerSpacing

@@ -118,6 +118,7 @@ LauncherPage {
                                 console.log("Settings | Unknown theme selected: " + mainView.theme)
                             }
                         }
+
                     }
                     HighlightButton {
                         id: darkModeOption
@@ -504,6 +505,14 @@ LauncherPage {
                     property var backgroundColor: "#292929"
                     property bool definePasswordMode: false
                     property bool isPasswordSet: false
+
+                    onClosed: AN.SystemDispatcher.dispatch(
+                                  "volla.launcher.androidWidget.modalVisibility",
+                                  {"id": "settings-password", "visible": false})
+
+                    onAboutToShow: AN.SystemDispatcher.dispatch(
+                                       "volla.launcher.androidWidget.modalVisibility",
+                                       {"id": "settings-password", "visible": true})
 
                     onOpened: {
                         passwordField.text = ""
@@ -1544,6 +1553,8 @@ LauncherPage {
 
                     property bool menuState: false
                     property var checkboxes: new Array
+                    property int builtInCheckboxCount: widgetsSettingsItem.defaultWidgets.length
+                    property var androidWidgets: []
 
                     HighlightButton {
                         id: widgetsSettingsItemButton
@@ -1562,6 +1573,63 @@ LauncherPage {
                                 widgetsSettingsItemColumn.destroyCheckboxes()
                             }
                         }
+
+                        Button {
+                            id: widgetsDescriptionButton
+                            anchors.right: parent.right
+                            topPadding: mainView.innerSpacing / 2
+                            rightPadding: mainView.innerSpacing
+                            leftPadding: mainView.innerSpacing
+                            flat: true
+                            text: "<font color='#808080'>ⓘ</font>"
+                            font.pointSize: mainView.mediumFontSize
+                            visible: widgetsSettingsItemColumn.menuState
+                            Accessible.name: qsTr("Widget arrangement instructions")
+                            onClicked: {
+                                infoDialog.backgroundColor =
+                                        mainView.fontColor.toString() === "#ffffff" ||
+                                        mainView.fontColor.toString() === "white"
+                                        ? "#292929" : "#CCCCCC"
+                                infoDialog.dialogDescritpion = qsTr("Hold a widget to place it. Drag a widget to move it, or drag its lower corner to resize it. Tap empty space to finish arranging.")
+                                infoDialog.open()
+                            }
+                        }
+                    }
+
+                    HighlightButton {
+                        id: androidWidgetButton
+                        flat: true
+                        highlighted: true
+                        visible: widgetsSettingsItemColumn.menuState &&
+                                 Qt.platform.os === "android"
+                        x: mainView.innerSpacing
+                        topPadding: mainView.innerSpacing / 2
+                        leftPadding: mainView.innerSpacing
+                        rightPadding: mainView.innerSpacing
+                        bottomPadding: mainView.innerSpacing / 2
+                        contentItem: Text {
+                            width: parent.width - 2 * mainView.innerSpacing
+                            text: qsTr("Add Android widget")
+                            font.family: regularFont.name
+                            font.pointSize: mainView.mediumFontSize
+                            font.weight: Font.Normal
+                            color: Universal.foreground
+                        }
+                        background: Rectangle {
+                            id: androidWidgetButtonBackground
+                            anchors.fill: parent
+                            color: "transparent"
+                            border.color: Universal.foreground
+                            border.width: 1
+                        }
+                        onPressed: androidWidgetButtonBackground.color = mainView.accentColor
+                        onReleased: androidWidgetButtonBackground.color = "transparent"
+                        onCanceled: androidWidgetButtonBackground.color = "transparent"
+                        onClicked: {
+                            androidWidgetButtonBackground.color = "transparent"
+                            AN.SystemDispatcher.dispatch(
+                                        "volla.launcher.androidWidget.add", {})
+                        }
                     }
 
                     function createCheckboxes() {
@@ -1579,7 +1647,40 @@ LauncherPage {
                             object.activeCheckbox = true
                             widgetsSettingsItemColumn.checkboxes.push(object)
                         }
+                        AN.SystemDispatcher.dispatch("volla.launcher.androidWidget.list", {})
                         console.log("Settings | Checkboxes created")
+                    }
+
+                    function updateAndroidWidgetCheckboxes(widgets) {
+                        widgetsSettingsItemColumn.androidWidgets = widgets
+                        while (widgetsSettingsItemColumn.checkboxes.length >
+                               widgetsSettingsItemColumn.builtInCheckboxCount) {
+                            var oldCheckbox = widgetsSettingsItemColumn.checkboxes.pop()
+                            oldCheckbox.destroy()
+                        }
+                        if (!widgetsSettingsItemColumn.menuState) return
+                        for (var i = 0; i < widgets.length; i++) {
+                            var component = Qt.createComponent("/Checkbox.qml",
+                                                               widgetsSettingsItemColumn)
+                            var properties = {
+                                "actionId": "android-widget:" + widgets[i].id,
+                                "text": widgets[i].label,
+                                "checked": widgets[i].visible !== false,
+                                "labelFontSize": mainView.mediumFontSize,
+                                "circleSize": mainView.largeFontSize,
+                                "leftPadding": mainView.innerSpacing,
+                                "rightPadding": mainView.innerSpacing,
+                                "bottomPadding": mainView.innerSpacing / 2,
+                                "topPadding": mainView.innerSpacing / 2,
+                                "hasRemoveButton": true,
+                                "accentColor": mainView.accentColor,
+                                "fontFamilyName": regularFont.name
+                            }
+                            var object = component.createObject(
+                                        widgetsSettingsItemColumn, properties)
+                            object.activeCheckbox = true
+                            widgetsSettingsItemColumn.checkboxes.push(object)
+                        }
                     }
 
                     function destroyCheckboxes() {
@@ -1590,8 +1691,27 @@ LauncherPage {
                         widgetsSettingsItemColumn.checkboxes = new Array
                     }
 
+                    function removeSettings(actionId) {
+                        var widgetId = parseInt(String(actionId).substring(
+                                                    "android-widget:".length))
+                        if (isNaN(widgetId)) return
+                        AN.SystemDispatcher.dispatch(
+                                    "volla.launcher.androidWidget.remove",
+                                    {"id": widgetId})
+                    }
+
                     function updateSettings(actionId, active) {
                         console.log("Settings | Update settings for " + actionId + ", " + active)
+                        var action = String(actionId)
+                        if (action.indexOf("android-widget:") === 0) {
+                            var widgetId = parseInt(action.substring(
+                                                       "android-widget:".length), 10)
+                            if (isNaN(widgetId)) return
+                            AN.SystemDispatcher.dispatch(
+                                        "volla.launcher.androidWidget.visibility",
+                                        {"id": widgetId, "visible": active})
+                            return
+                        }
 
                         switch (actionId) {
                             case 0:
@@ -1613,6 +1733,33 @@ LauncherPage {
                         widgetsSettingsItem.defaultWidgets[actionId].active = active
                         widgetsSettings.sync()
                         mainView.updateWidgets(actionId, active)
+                    }
+                }
+
+                Connections {
+                    target: AN.SystemDispatcher
+                    onDispatched: {
+                        if (type === "volla.launcher.androidWidgetsChanged") {
+                            widgetsSettingsItemColumn.updateAndroidWidgetCheckboxes(
+                                        message.widgets || [])
+                        } else if (type === "volla.launcher.androidWidgetError") {
+                            var errorMessage = message.message || ""
+                            switch (errorMessage) {
+                            case "Unable to open Android widget picker":
+                                errorMessage = qsTr("Unable to open Android widget picker")
+                                break
+                            case "The selected widget could not be added":
+                                errorMessage = qsTr("The selected widget could not be added")
+                                break
+                            case "Unable to configure the selected widget":
+                                errorMessage = qsTr("Unable to configure the selected widget")
+                                break
+                            case "Unable to save Android widget settings":
+                                errorMessage = qsTr("Unable to save Android widget settings")
+                                break
+                            }
+                            mainView.showToast(errorMessage)
+                        }
                     }
                 }
 
@@ -2040,6 +2187,13 @@ LauncherPage {
         property var backgroundColor: "#292929"
         property var dialogDescritpion: ""
 
+        onAboutToShow: AN.SystemDispatcher.dispatch(
+                      "volla.launcher.androidWidget.modalVisibility",
+                      {"id": "settings-info", "visible": true})
+        onClosed: AN.SystemDispatcher.dispatch(
+                      "volla.launcher.androidWidget.modalVisibility",
+                      {"id": "settings-info", "visible": false})
+
         background: Rectangle {
             anchors.fill: parent
             color: infoDialog.backgroundColor
@@ -2101,6 +2255,12 @@ LauncherPage {
         x: (parent.width - width) / 2
         y: (parent.height - height) / 3
         modal: true
+        onAboutToShow: AN.SystemDispatcher.dispatch(
+                      "volla.launcher.androidWidget.modalVisibility",
+                      {"id": "settings-color", "visible": true})
+        onClosed: AN.SystemDispatcher.dispatch(
+                      "volla.launcher.androidWidget.modalVisibility",
+                      {"id": "settings-color", "visible": false})
         background: Rectangle {
             color: Universal.background
             radius: mainView.innerSpacing / 2
@@ -2142,6 +2302,7 @@ LauncherPage {
                                 colorDialog.close()
                             }
                         }
+
                     }
                 }
             }
@@ -2173,5 +2334,7 @@ LauncherPage {
                 }
             }
         }
+
     }
+
 }
