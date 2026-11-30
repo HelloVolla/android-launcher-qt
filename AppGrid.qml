@@ -23,6 +23,20 @@ LauncherPage {
     property int appCount: 0
     property int selectedGroup: 0
     property int maxAppCount: mainView.isTablet ? 15 : 12
+    property bool arrangingApps: false
+    property int arrangeDropTargetIndex: -1
+    property int arrangeDropTargetAppIndex: -1
+    property int arrangeDropExpandedIndex: -1
+    property string arrangeDropTargetItemId: ""
+    property int arrangePendingGroupIndex: -1
+    property int arrangeDragSourceGroupIndex: -1
+    property bool arrangeDragActive: false
+    property var arrangeDragSourceItem: null
+    property real arrangeDragX: 0
+    property real arrangeDragY: 0
+    property real arrangeDragOffsetX: 0
+    property real arrangeDragOffsetY: 0
+    property real arrangeFloatProgress: 0
 
     property double lastAppsCheck: 0.0
 
@@ -98,16 +112,16 @@ LauncherPage {
 
             if (apps.length > appLauncher.maxAppCount) {
                 var appsAndShortcuts = apps.slice(0, appLauncher.maxAppCount).concat(appLauncher.pinnedShortcuts)
-                groupedApps.push( { "groupLabel": qsTr("Most used"), "apps": appsAndShortcuts} )
+                groupedApps.push( { "groupKey": "most-used", "groupLabel": qsTr("Most used"), "apps": appsAndShortcuts} )
 
                 if (settings.useCategories) {
                     var remainingApps = apps.slice(appLauncher.maxAppCount)
                     createAppGroupsByCategory(remainingApps, groupedApps, false) // todo: test updated dictionary
                 } else {
-                    groupedApps.push( { "groupLabel": qsTr("apps"), "apps": apps.slice(appLauncher.maxAppCount) } )
+                    groupedApps.push( { "groupKey": "apps", "groupLabel": qsTr("apps"), "apps": apps.slice(appLauncher.maxAppCount) } )
                 }
             } else {
-                groupedApps.push( { "groupLabel": qsTr("Most used"), "apps": apps.slice(0) } )
+                groupedApps.push( { "groupKey": "most-used", "groupLabel": qsTr("Most used"), "apps": apps.slice(0) } )
             }
         } else if (settings.useCategories) {
             appsAndShortcuts = apps.concat(appLauncher.pinnedShortcuts)
@@ -127,11 +141,68 @@ LauncherPage {
             createAppGroupsByCategory(appsAndShortcuts, groupedApps, true)
         }
 
+        var customGroups = settings.getCustomGroups()
+        Object.keys(customGroups).forEach(function(customGroupName) {
+            var customGroupKey = "custom:" + customGroupName
+            var exists = groupedApps.some(function(group) {
+                return group.groupKey === customGroupKey
+            })
+            if (!exists) {
+                groupedApps.push({ "groupKey": customGroupKey, "groupLabel": customGroupName,
+                                   "apps": [], "isEmptyCustomGroup": true })
+            }
+        })
+
+        applyArrangementAssignments(groupedApps)
         return groupedApps
+    }
+
+    function appIdentifier(app) {
+        if (app.shortcutId !== undefined && app.shortcutId.length > 0) return app.shortcutId
+        if (app.appId !== undefined && app.appId.length > 0) return app.appId
+        return app.package
+    }
+
+    function applyArrangementAssignments(groupedApps) {
+        var assignments = settings.getArrangedGroups()
+        Object.keys(assignments).forEach(function(itemId) {
+            var assignment = assignments[itemId]
+            var sourceGroup
+            var sourceIndex = -1
+            for (var i = 0; i < groupedApps.length && sourceIndex < 0; i++) {
+                sourceIndex = groupedApps[i].apps.findIndex(function(app) {
+                    return appIdentifier(app) === itemId
+                })
+                if (sourceIndex >= 0) sourceGroup = groupedApps[i]
+            }
+            if (sourceIndex < 0 || !assignment || !assignment.key || sourceGroup.groupKey === assignment.key) return
+
+            var app = sourceGroup.apps.splice(sourceIndex, 1)[0]
+            var targetGroup = groupedApps.find(function(group) {
+                return group.groupKey === assignment.key
+            })
+            if (targetGroup === undefined) {
+                targetGroup = {
+                    "groupKey": assignment.key,
+                    "groupLabel": assignment.label || assignment.key,
+                    "apps": []
+                }
+                groupedApps.push(targetGroup)
+            }
+            targetGroup.apps.push(app)
+            targetGroup.isEmptyCustomGroup = false
+        })
+        for (var groupIndex = groupedApps.length - 1; groupIndex >= 0; groupIndex--) {
+            if (groupedApps[groupIndex].apps.length === 0 && !groupedApps[groupIndex].isEmptyCustomGroup) {
+                groupedApps.splice(groupIndex, 1)
+            }
+        }
     }
 
     function createAppGroupsByCategory(appsToGroup, groupedApps, useCustomGroups) {
         console.debug("AppGrid | createAppGroupsByCategory: ", appsToGroup.length, groupedApps.length, useCustomGroups)
+        if (appsToGroup.length === 0) return
+
         var categoryKey = useCustomGroups ? "customCategory" : "category"
 
         appsToGroup.sort(function(a, b) {
@@ -142,22 +213,29 @@ LauncherPage {
             else return 0
         })
         var groupLabel
+        var groupKey
         var someApps
         for (var i = 0; i < appsToGroup.length; i++) {
             var app = appsToGroup[i]
-            var category = app[categoryKey] === undefined || app[categoryKey] === "" ? qsTr("Other apps") : app[categoryKey]
+            var rawCategory = app[categoryKey]
+            var category = rawCategory === undefined || rawCategory === "" ? qsTr("Other apps") : rawCategory
             if (category !== groupLabel) {
                 if (groupLabel !== undefined) {
                     console.debug("AppGrid | createAppGroupsByCategory: Will push " + groupLabel + ": " + someApps.length)
-                    groupedApps.push({"groupLabel": groupLabel, "apps": someApps})
+                    groupedApps.push({"groupKey": groupKey,
+                                      "groupLabel": groupLabel, "apps": someApps})
                 }
                 groupLabel = category
+                groupKey = (useCustomGroups ? "custom:" : "category:")
+                        + (rawCategory === undefined || rawCategory === "" ? "other-apps" : rawCategory)
                 someApps = new Array
             }
             someApps.push(app)
         }
         console.debug("AppGrid | createAppGroupsByCategory: Will finally push " + groupLabel + ": " + someApps.length)
-        groupedApps.push({"groupLabel": groupLabel, "apps": someApps})
+        groupedApps.push({"groupKey": groupKey,
+                          "groupLabel": groupLabel, "apps": someApps})
+
     }
 
     function createAppGroups(groupedApps) {
@@ -168,6 +246,7 @@ LauncherPage {
             var pinnedShortcuts = appGroupInfos.apps.filter(e => e.shortcutId !== undefined)
             var component = Qt.createComponent("/AppGroup.qml", appLauncherColumn)
             var properties = { "groupLabel": appGroupInfos["groupLabel"],
+                               "groupKey": appGroupInfos["groupKey"],
                                "groupIndex": index,
                                "selectedGroupIndex": appLauncher.selectedGroup,
                                "textInput": appLauncher.textInput,
@@ -184,6 +263,11 @@ LauncherPage {
                                "accentColor": mainView.accentColor,
                                "desaturation": settings.useColoredIcons ? 0.0 : 1.0,
                                "showAppNames": settings.showAppNames,
+                               "arrangingApps": appLauncher.arrangingApps,
+                               "launcher": appLauncher,
+                               "isEmptyCustomGroup": appGroupInfos.isEmptyCustomGroup === true &&
+                                       appGroupInfos.apps.length === 0,
+                               "appOrder": settings.getAppOrder(),
                                "pinnedShortcuts": pinnedShortcuts !== undefined ? pinnedShortcuts : new Array,
                                "apps": apps !== undefined ? apps : new Array}
             if (component.status !== Component.Ready) {
@@ -201,6 +285,236 @@ LauncherPage {
             appGroup.destroy()
         }
         appLauncher.appGroups = new Array
+    }
+
+    function refreshAppGroups(preferredGroupKey) {
+        var apps = appLauncher.getAllApps()
+        var groupedApps = appLauncher.getGroupedAppsAndShortcuts(apps)
+        appLauncher.destroyAppGroups()
+        appLauncher.createAppGroups(groupedApps)
+        var selectedIndex = groupedApps.findIndex(function(group) {
+            return group.groupKey === preferredGroupKey
+        })
+        appLauncherColumn.showGroup(selectedIndex >= 0 ? selectedIndex : 0)
+    }
+
+    function moveAppToGroup(itemId, groupKey, groupLabel, targetItemId) {
+        if (!itemId || !groupKey || itemId === targetItemId) return
+
+        var order = settings.getAppOrder()
+        if (order.length === 0) {
+            appLauncher.appGroups.forEach(function(group) {
+                var groupApps = group.pinnedShortcuts.concat(group.apps).slice()
+                groupApps.sort(function(a, b) {
+                    return a.label.toLowerCase().localeCompare(b.label.toLowerCase())
+                })
+                groupApps.forEach(function(app) {
+                    var appId = appLauncher.appIdentifier(app)
+                    if (appId && order.indexOf(appId) < 0) order.push(appId)
+                })
+            })
+        }
+
+        var oldIndex = order.indexOf(itemId)
+        if (oldIndex >= 0) order.splice(oldIndex, 1)
+        var targetIndex = targetItemId ? order.indexOf(targetItemId) : -1
+        if (targetIndex >= 0) order.splice(targetIndex, 0, itemId)
+        else order.push(itemId)
+
+        var assignments = settings.getArrangedGroups()
+        assignments[itemId] = { "key": groupKey, "label": groupLabel }
+        var customGroups = settings.getCustomGroups()
+        var appToMove = appLauncher.getAllApps().concat(appLauncher.pinnedShortcuts).find(function(app) {
+            return appLauncher.appIdentifier(app) === itemId
+        })
+        var customGroupItemId = appToMove && appToMove.shortcutId !== undefined
+                ? appToMove.shortcutId : appToMove ? appToMove.package : itemId
+        Object.keys(customGroups).forEach(function(name) {
+            customGroups[name] = customGroups[name].filter(function(id) {
+                return id !== customGroupItemId
+            })
+        })
+        if (groupKey.indexOf("custom:") === 0) {
+            if (customGroups[groupLabel] !== undefined && customGroups[groupLabel].indexOf(customGroupItemId) < 0) {
+                customGroups[groupLabel].push(customGroupItemId)
+            }
+        }
+        settings.setCustomGroups(customGroups)
+        settings.setAppOrder(order)
+        settings.setArrangedGroups(assignments)
+        settings.sync()
+        refreshAppGroups(groupKey)
+    }
+
+    function createEmptyCustomGroup(groupLabel) {
+        var customGroups = settings.getCustomGroups()
+        if (customGroups.hasOwnProperty(groupLabel)) {
+            mainView.showToast(qsTr("A group with this name already exists."))
+            return false
+        }
+
+        customGroups[groupLabel] = []
+        settings.setCustomGroups(customGroups)
+        settings.sync()
+        var currentGroupKey = appGroups[selectedGroup] ? appGroups[selectedGroup].groupKey : ""
+        refreshAppGroups(currentGroupKey)
+        return true
+    }
+
+    function persistCurrentAppOrder() {
+        var order = []
+        for (var i = 0; i < appGroups.length; i++) {
+            var groupApps = appGroups[i].getCurrentModelApps()
+            for (var j = 0; j < groupApps.length; j++) {
+                var itemId = appIdentifier(groupApps[j])
+                if (itemId && order.indexOf(itemId) < 0) order.push(itemId)
+            }
+        }
+        settings.setAppOrder(order)
+        settings.sync()
+    }
+
+    function arrangeAlphabetically() {
+        settings.setAppOrder([])
+        settings.sync()
+        refreshAppGroups(appGroups[selectedGroup] ? appGroups[selectedGroup].groupKey : "")
+    }
+
+    function expandArrangeDropTarget(groupIndex) {
+        appLauncher.arrangeDropTargetIndex = groupIndex
+        appLauncher.arrangeDropTargetAppIndex = -1
+        appLauncher.arrangeDropExpandedIndex = groupIndex
+        appLauncher.arrangeDropTargetItemId = ""
+        for (var i = 0; i < appGroups.length; i++) {
+            appGroups[i].arrangeDropExpanded = i === groupIndex
+        }
+    }
+
+    function startArrangeDrag(sourceItem, sourceGroupIndex, itemId, x, y, offsetX, offsetY) {
+        appLauncher.arrangeDragSourceItem = sourceItem
+        appLauncher.arrangeDragSourceGroupIndex = sourceGroupIndex
+        appLauncher.arrangeDragActive = true
+        appLauncher.arrangeDragX = x
+        appLauncher.arrangeDragY = y
+        appLauncher.arrangeDragOffsetX = offsetX
+        appLauncher.arrangeDragOffsetY = offsetY
+    }
+
+    function updateArrangeDrag(x, y) {
+        appLauncher.arrangeDragX = x
+        appLauncher.arrangeDragY = y
+    }
+
+    function endArrangeDrag() {
+        arrangeGroupHoverTimer.stop()
+        appLauncher.arrangePendingGroupIndex = -1
+        appLauncher.arrangeDropTargetIndex = -1
+        appLauncher.arrangeDropTargetAppIndex = -1
+        appLauncher.arrangeDropExpandedIndex = -1
+        appLauncher.arrangeDropTargetItemId = ""
+        appLauncher.arrangeDragSourceGroupIndex = -1
+        appLauncher.arrangeDragActive = false
+        appLauncher.arrangeDragSourceItem = null
+        appLauncher.arrangeDragOffsetX = 0
+        appLauncher.arrangeDragOffsetY = 0
+        for (var i = 0; i < appGroups.length; i++) {
+            appGroups[i].arrangeDropExpanded = false
+        }
+    }
+
+    function updateArrangeDropTargetAt(x, y, dragSource) {
+        var target = null
+        for (var i = 0; i < arrangeGroupRepeater.count; i++) {
+            var chip = arrangeGroupRepeater.itemAt(i)
+            if (!chip || !chip.visible) continue
+            var chipPoint = chip.mapFromItem(appLauncher, x, y)
+            if (chipPoint.x >= 0 && chipPoint.x <= chip.width &&
+                    chipPoint.y >= 0 && chipPoint.y <= chip.height) {
+                var targetGroup = appGroups[i]
+                target = { "groupIndex": i, "groupKey": targetGroup.groupKey,
+                           "groupLabel": targetGroup.groupLabel, "itemId": "", "isHeader": true,
+                           "itemIndex": -1,
+                           "needsExpand": !targetGroup.isGridVisible && !targetGroup.arrangeDropExpanded }
+                break
+            }
+        }
+
+        if (target === null) {
+            for (i = 0; i < appGroups.length; i++) {
+                target = appGroups[i].getArrangementTargetAt(x, y)
+                if (target !== null) break
+            }
+        }
+        if (target === null) {
+            var isInsideLauncher = x >= 0 && x <= appLauncher.width &&
+                    y >= 0 && y <= appLauncher.height
+            if (isInsideLauncher && appLauncher.arrangePendingGroupIndex >= 0) {
+                appLauncher.arrangeDropTargetIndex = appLauncher.arrangePendingGroupIndex
+                appLauncher.arrangeDropTargetAppIndex = -1
+                appLauncher.arrangeDropTargetItemId = ""
+                return
+            }
+            if (isInsideLauncher && appLauncher.arrangeDropExpandedIndex >= 0) {
+                appLauncher.arrangeDropTargetIndex = appLauncher.arrangeDropExpandedIndex
+                appLauncher.arrangeDropTargetAppIndex = -1
+                appLauncher.arrangeDropTargetItemId = ""
+                return
+            }
+            arrangeGroupHoverTimer.stop()
+            appLauncher.arrangePendingGroupIndex = -1
+            appLauncher.arrangeDropTargetIndex = -1
+            appLauncher.arrangeDropTargetAppIndex = -1
+            appLauncher.arrangeDropExpandedIndex = -1
+            appLauncher.arrangeDropTargetItemId = ""
+            for (i = 0; i < appGroups.length; i++) {
+                appGroups[i].arrangeDropExpanded = false
+            }
+            return
+        }
+
+        appLauncher.arrangeDropTargetIndex = target.groupIndex
+        appLauncher.arrangeDropTargetAppIndex = target.itemIndex
+        if (target.isHeader && target.needsExpand) {
+            if (appLauncher.arrangePendingGroupIndex !== target.groupIndex) {
+                appLauncher.arrangePendingGroupIndex = target.groupIndex
+                arrangeGroupHoverTimer.restart()
+            }
+        } else {
+            arrangeGroupHoverTimer.stop()
+            appLauncher.arrangePendingGroupIndex = -1
+        }
+        appLauncher.arrangeDropTargetItemId = target.itemId
+
+        if (dragSource && dragSource.appGroupIndex === target.groupIndex && target.itemId &&
+                dragSource.appItemId !== target.itemId) {
+            appGroups[target.groupIndex].moveAppBefore(dragSource.appItemId, target.itemId)
+        }
+    }
+
+    function completeArrangeDrop(itemId, sourceGroupIndex) {
+        var targetIndex = appLauncher.arrangeDropTargetIndex
+        var targetItemId = appLauncher.arrangeDropTargetItemId
+        if (targetIndex < 0 || targetIndex >= appGroups.length) {
+            endArrangeDrag()
+            if (sourceGroupIndex >= 0 && sourceGroupIndex < appGroups.length) {
+                var sourceGroupKey = appGroups[sourceGroupIndex].groupKey
+                refreshAppGroups(sourceGroupKey)
+            }
+            return
+        }
+
+        var targetGroup = appGroups[targetIndex]
+        if (targetItemId && targetItemId === itemId) {
+            var currentGroupKey = sourceGroupIndex >= 0 && sourceGroupIndex < appGroups.length
+                    ? appGroups[sourceGroupIndex].groupKey : targetGroup.groupKey
+            persistCurrentAppOrder()
+            endArrangeDrag()
+            refreshAppGroups(currentGroupKey)
+            return
+        }
+
+        endArrangeDrag()
+        moveAppToGroup(itemId, targetGroup.groupKey, targetGroup.groupLabel, targetItemId)
     }
 
     function updateCustomGroupOfApp(appToUpdate, appGroupName) {
@@ -238,6 +552,9 @@ LauncherPage {
             }
         }
 
+        var arrangementAssignments = settings.getArrangedGroups()
+        delete arrangementAssignments[appLauncher.appIdentifier(app)]
+        settings.setArrangedGroups(arrangementAssignments)
         updateCustomGroupedAppGrid(apps, customGroups)
     }
 
@@ -246,10 +563,18 @@ LauncherPage {
         var customGroups = settings.getCustomGroups()
         var customGroup = customGroups[oldGroupName]
         var apps = appLauncher.getAllApps().concat(appLauncher.pinnedShortcuts)
+        var arrangementAssignments = settings.getArrangedGroups()
         customGroup.forEach(function (item, index) {
             var app = apps.filter(e => e.package === item)[0]
-            app.customCategory = newGroupName
+            if (app !== undefined) {
+                app.customCategory = newGroupName
+                var itemId = appLauncher.appIdentifier(app)
+                if (arrangementAssignments[itemId] && arrangementAssignments[itemId].key === "custom:" + oldGroupName) {
+                    arrangementAssignments[itemId] = { "key": "custom:" + newGroupName, "label": newGroupName }
+                }
+            }
         })
+        settings.setArrangedGroups(arrangementAssignments)
         customGroups[newGroupName] = customGroup
         delete customGroups[oldGroupName]
         updateCustomGroupedAppGrid(apps, customGroups)
@@ -260,11 +585,16 @@ LauncherPage {
         var customGroups = settings.getCustomGroups()
         var customGroup = customGroups[appGroupName]
         var apps = appLauncher.getAllApps().concat(appLauncher.pinnedShortcuts)
+        var arrangementAssignments = settings.getArrangedGroups()
         customGroup.forEach(function (appPackage, index) {
             apps.forEach(function (app, index) {
-                if (app.package === appPackage) delete app.customCategory
+                if (app.package === appPackage) {
+                    delete app.customCategory
+                    delete arrangementAssignments[appLauncher.appIdentifier(app)]
+                }
             })
         })
+        settings.setArrangedGroups(arrangementAssignments)
         delete customGroups[appGroupName]
         updateCustomGroupedAppGrid(apps, customGroups)
     }
@@ -377,6 +707,65 @@ LauncherPage {
                 }
             }
 
+            Row {
+                visible: appLauncher.arrangingApps
+                x: mainView.innerSpacing
+                width: parent.width - mainView.innerSpacing * 2
+                spacing: mainView.innerSpacing
+
+                Label {
+                    width: parent.width
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("Press and hold, then drag apps")
+                    color: mainView.fontColor
+                    font.pointSize: mainView.mediumFontSize
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            Flow {
+                id: arrangeGroupTargets
+                visible: appLauncher.arrangingApps
+                x: mainView.innerSpacing
+                width: parent.width - mainView.innerSpacing * 2
+                height: visible ? childrenRect.height : 0
+                spacing: mainView.innerSpacing / 2
+
+                Repeater {
+                    id: arrangeGroupRepeater
+                    model: appLauncher.appGroups.length
+
+                    delegate: Button {
+                        id: arrangeGroupChip
+                        property var targetGroup: appLauncher.appGroups[index]
+                        width: Math.min(implicitWidth + mainView.innerSpacing, arrangeGroupTargets.width)
+                        height: 48
+                        text: targetGroup ? targetGroup.groupLabel : ""
+                        font.pointSize: mainView.smallFontSize
+                        flat: true
+                        scale: appLauncher.arrangeDropTargetIndex === index ? 1.06 : 1.0
+                        Behavior on scale {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+                        background: Rectangle {
+                            color: appLauncher.arrangeDropTargetIndex === index ? mainView.accentColor : "transparent"
+                            radius: height / 2
+                            border.color: appLauncher.arrangeDropTargetIndex === index ? mainView.accentTextColor : Universal.foreground
+                            opacity: appLauncher.arrangeDropTargetIndex === index ? 1.0 : 0.6
+                        }
+                        contentItem: Label {
+                            text: arrangeGroupChip.text
+                            color: appLauncher.arrangeDropTargetIndex === index ? mainView.accentTextColor : Universal.foreground
+                            font: arrangeGroupChip.font
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                        }
+                        onClicked: appLauncherColumn.showGroup(index)
+                    }
+                }
+            }
+
             Component.onCompleted: {
                 console.log("AppGrid | Column completed")
                 AN.SystemDispatcher.dispatch("volla.launcher.getShortcuts", {})
@@ -388,7 +777,6 @@ LauncherPage {
                 appLauncher.selectedGroup = groupIndex
                 for (var i = 0; i < appGroups.length; i++) {
                     var appGroup = appGroups[i]
-                    appGroup.showApps(i === groupIndex)
                     appGroup.selectedGroupIndex = groupIndex
                 }
             }
@@ -403,6 +791,27 @@ LauncherPage {
                 appContextMenu.popup(gridCell)
             }
 
+            function moveAppToGroup(itemId, groupKey, groupLabel, targetItemId) {
+                appLauncher.moveAppToGroup(itemId, groupKey, groupLabel, targetItemId)
+            }
+
+            function expandArrangeDropTarget(groupIndex) {
+                appLauncher.expandArrangeDropTarget(groupIndex)
+            }
+
+            function endArrangeDrag() {
+                appLauncher.endArrangeDrag()
+            }
+
+            function finishArrangeApps() {
+                appLauncher.endArrangeDrag()
+                appLauncher.arrangingApps = false
+                for (var i = 0; i < appLauncher.appGroups.length; i++) {
+                    appLauncher.appGroups[i].arrangingApps = false
+                    appLauncher.appGroups[i].arrangeDropExpanded = false
+                }
+            }
+
             function closeAppContextMenu() {
                appContextMenu.dismiss()
             }
@@ -411,6 +820,173 @@ LauncherPage {
                 groupContextMenu.appGroupName = appGroup.text
                 groupContextMenu.appGridView = gridView
                 groupContextMenu.popup(groupButton)
+            }
+
+            function beginArrangeApps() {
+                appLauncher.arrangingApps = true
+                for (var i = 0; i < appLauncher.appGroups.length; i++) {
+                    appLauncher.appGroups[i].arrangingApps = true
+                }
+            }
+        }
+    }
+
+    SequentialAnimation {
+        running: appLauncher.arrangingApps
+        loops: Animation.Infinite
+        NumberAnimation {
+            target: appLauncher
+            property: "arrangeFloatProgress"
+            from: 0
+            to: 1
+            duration: 900
+            easing.type: Easing.InOutSine
+        }
+        NumberAnimation {
+            target: appLauncher
+            property: "arrangeFloatProgress"
+            from: 1
+            to: 0
+            duration: 900
+            easing.type: Easing.InOutSine
+        }
+        onStopped: appLauncher.arrangeFloatProgress = 0
+    }
+
+    Timer {
+        id: arrangeGroupHoverTimer
+        interval: 500
+        repeat: false
+        onTriggered: {
+            var groupIndex = appLauncher.arrangePendingGroupIndex
+            if (groupIndex >= 0 && appLauncher.arrangeDropTargetIndex === groupIndex) {
+                appLauncher.expandArrangeDropTarget(groupIndex)
+            }
+        }
+    }
+
+    ShaderEffectSource {
+        id: arrangeDragPreview
+        z: 102
+        visible: appLauncher.arrangeDragActive && appLauncher.arrangeDragSourceItem !== null
+        sourceItem: appLauncher.arrangeDragSourceItem
+        live: visible
+        hideSource: visible
+        recursive: true
+        format: ShaderEffectSource.RGBA
+        width: sourceItem ? sourceItem.width : 0
+        height: sourceItem ? sourceItem.height : 0
+        x: appLauncher.arrangeDragX - appLauncher.arrangeDragOffsetX
+        y: appLauncher.arrangeDragY - appLauncher.arrangeDragOffsetY
+        smooth: true
+    }
+
+    Item {
+        id: arrangeDock
+        visible: appLauncher.arrangingApps
+        z: 101
+        width: arrangeDockButtons.implicitWidth + mainView.innerSpacing
+        height: arrangeDockButtons.implicitHeight + mainView.innerSpacing
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: mainView.innerSpacing * 2
+
+        DropShadow {
+            anchors.fill: arrangeDockBackground
+            horizontalOffset: 0
+            verticalOffset: 4
+            radius: 14
+            samples: 29
+            color: "#66000000"
+            source: arrangeDockBackground
+        }
+
+        Rectangle {
+            id: arrangeDockBackground
+            anchors.fill: parent
+            radius: height / 2
+            color: Universal.background
+            border.color: Qt.rgba(Universal.foreground.r, Universal.foreground.g,
+                                  Universal.foreground.b, 0.15)
+        }
+
+        Row {
+            id: arrangeDockButtons
+            anchors.centerIn: parent
+            spacing: mainView.innerSpacing
+
+            Button {
+                id: createGroupButton
+                width: 56
+                height: 56
+                padding: 0
+                flat: true
+                Accessible.name: qsTr("Create app group")
+                contentItem: Label {
+                    text: "+"
+                    color: mainView.accentTextColor
+                    font.pointSize: mainView.headerFontSize * 1.2
+                    font.weight: Font.Light
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
+                background: Rectangle {
+                    color: mainView.accentColor
+                    radius: width / 2
+                }
+                onClicked: {
+                    groupDialog.app = null
+                    groupDialog.groupName = ""
+                    groupDialog.createEmptyGroup = true
+                    groupDialog.open()
+                }
+            }
+
+            Button {
+                id: alphabetizeButton
+                text: qsTr("Arrange alphabetically")
+                font.pointSize: mainView.smallFontSize
+                height: 56
+                padding: mainView.innerSpacing
+                flat: true
+                background: Rectangle {
+                    color: "transparent"
+                    border.color: "transparent"
+                }
+                onClicked: appLauncher.arrangeAlphabetically()
+            }
+
+            Button {
+                id: finishArrangeButton
+                width: 56
+                height: 56
+                padding: 0
+                flat: true
+                Accessible.name: qsTr("Done arranging apps")
+                contentItem: Canvas {
+                    id: finishCheck
+                    anchors.fill: parent
+                    onPaint: {
+                        var context = getContext("2d")
+                        context.clearRect(0, 0, width, height)
+                        context.strokeStyle = mainView.accentTextColor.toString()
+                        context.lineWidth = width * 0.075
+                        context.lineCap = "round"
+                        context.lineJoin = "round"
+                        context.beginPath()
+                        context.moveTo(width * 0.29, height * 0.52)
+                        context.lineTo(width * 0.43, height * 0.66)
+                        context.lineTo(width * 0.72, height * 0.35)
+                        context.stroke()
+                    }
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
+                }
+                background: Rectangle {
+                    color: mainView.accentColor
+                    radius: width / 2
+                }
+                onClicked: appLauncherColumn.finishArrangeApps()
             }
         }
     }
@@ -435,7 +1011,7 @@ LauncherPage {
 //            Object.keys(app).forEach(function(key) {
 //                console.debug(key, app[key]);
 //            })
-            implicitHeight: addShortCutItem.height  + openAppItem.height + removeAppItem.height  + removePinnedShortcutItem.height
+            implicitHeight: addShortCutItem.height  + arrangeAppsItem.height + removeAppItem.height  + removePinnedShortcutItem.height
                             + addToNewGroupItem.height + removeFromGroupItem.height + enableCustomGroupsItem.height + mainView.innerSpacing
         }
 
@@ -477,12 +1053,12 @@ LauncherPage {
             }
         }
         MenuItem {
-            id: openAppItem
+            id: arrangeAppsItem
             anchors.margins: mainView.innerSpacing
             font.pointSize: appLauncher.labelPointSize
             contentItem: Label {
                 width:appContextMenu.menuWidth
-                text:appContextMenu.isPinnedShortcut ? qsTr("Open Shortcut") : qsTr("Open App")
+                text: qsTr("Arrange apps")
                 horizontalAlignment: Text.AlignHCenter
             }
             background: Rectangle {
@@ -490,24 +1066,9 @@ LauncherPage {
                 color: "transparent"
             }
             onClicked: {
-                console.log("AppGrid | App " + appContextMenu.
-                            app["label"] + " selected to open");
                 appContextMenu.gridView.currentIndex = -1
-                if (appContextMenu.isPinnedShortcut) {
-                    AN.SystemDispatcher.dispatch("volla.launcher.launchShortcut",
-                                                 {"shortcutId": appContextMenu.app["itemId"], "package": appContextMenu.app["package"]})
-                } else if (appContextMenu.app.package === mainView.phoneApp) {
-                    if (appLauncher.newCalls) {
-                        AN.SystemDispatcher.dispatch("volla.launcher.dialerAction", {"app": mainView.phoneApp, "action": "log"})
-                        AN.SystemDispatcher.dispatch("volla.launcher.updateCallsAsRead", { })
-                    } else {
-                        AN.SystemDispatcher.dispatch("volla.launcher.dialerAction", {"app": mainView.phoneApp})
-                    }
-                } else {
-                    AN.SystemDispatcher.dispatch("volla.launcher.runAppAction",
-                                                 {"appId": appContextMenu.app.package, "class": appContextMenu.app.className,
-                                                  "userHandle": appContextMenu.app.userHandle, "isCloned": appContextMenu.app.isCloned})
-                }
+                appContextMenu.dismiss()
+                appLauncherColumn.beginArrangeApps()
             }
         }
         MenuItem {
@@ -575,6 +1136,7 @@ LauncherPage {
             }
             onClicked: {
                 groupDialog.app = appContextMenu.app
+                groupDialog.createEmptyGroup = false
                 groupDialog.open()
             }
         }
@@ -717,6 +1279,7 @@ LauncherPage {
             onClicked: {
                 console.log("AppGrid | Edit group " + groupContextMenu.appGroupName);
                 groupDialog.groupName = groupContextMenu.appGroupName
+                groupDialog.createEmptyGroup = false
                 groupDialog.open()
             }
         }
@@ -733,6 +1296,7 @@ LauncherPage {
         property var app
         property var backgroundColor: "#292929"
         property string groupName: ""
+        property bool createEmptyGroup: false
 
         onAboutToShow: {
             groupDialog.backgroundColor = mainView.fontColor.toString() === "white" || mainView.fontColor.toString() === "#ffffff"
@@ -742,6 +1306,7 @@ LauncherPage {
         onGroupNameChanged: {
             groupNameField.text = groupName
         }
+        onClosed: groupDialog.createEmptyGroup = false
 
         background: Rectangle {
             anchors.fill: parent
@@ -840,11 +1405,14 @@ LauncherPage {
 
                     onClicked: {
                         if (groupNameField.text.trim().length > 0) {
-                            if (groupDialog.groupName.length === 0) {
-                                updateCustomGroupOfApp(groupDialog.app.package, groupNameField.text.trim())
+                            if (groupDialog.createEmptyGroup) {
+                                if (!appLauncher.createEmptyCustomGroup(groupNameField.text.trim())) return
+                            } else if (groupDialog.groupName.length === 0) {
+                                appLauncher.updateCustomGroupOfApp(groupDialog.app.package, groupNameField.text.trim())
                             } else {
-                                updateCustomGroup(groupDialog.groupName, groupNameField.text.trim())
+                                appLauncher.updateCustomGroup(groupDialog.groupName, groupNameField.text.trim())
                             }
+                            groupDialog.createEmptyGroup = false
                             groupDialog.close()
                             groupNameField.text = ""
                         } else {
@@ -901,7 +1469,7 @@ LauncherPage {
                 settings.lastAppCountCheck = new Date().valueOf()
                 console.log("App Launcher | Did store apps: " + appsCache.writePrivate(JSON.stringify(message["apps"])))
                 groupedApps = appLauncher.getGroupedAppsAndShortcuts(message["apps"])
-                if (appLauncher.appGroups.length !== groupedApps.lemgth) {
+                if (appLauncher.appGroups.length !== groupedApps.length) {
                     for (var i = 0; i < appLauncher.appGroups.length; i++) {
                         var appGroup = appLauncher.appGroups[i]
                         appGroup.destroy()
@@ -910,8 +1478,8 @@ LauncherPage {
                     appLauncher.createAppGroups(groupedApps)
                 } else {
                     for (i = 0; i < appLauncher.appGroups.length; i++) {
-                        appLauncher.appGroup = appLauncher.appGroups[i]
-                        appLauncher.appGroup.apps = groupedApps[i]["apps"]
+                        var appGroup = appLauncher.appGroups[i]
+                        appGroup.apps = groupedApps[i]["apps"]
                     }
                 }
                 mainView.updateSpinner(false)
@@ -1002,6 +1570,8 @@ LauncherPage {
         property bool useGroupedApps: true
         property bool useCategories: false
         property bool showAppNames: true
+        property string appOrder: ""
+        property string arrangedGroups: ""
         property int appCount: 0
         property double lastAppCountCheck: 0.0
         property string customGroups: ""
@@ -1023,6 +1593,22 @@ LauncherPage {
         function setCustomGroups(updatedCustomGroups) {
             settings.customGroups = JSON.stringify(updatedCustomGroups)
             settings.sync()
+        }
+
+        function getAppOrder() {
+            return settings.appOrder.length > 0 ? JSON.parse(settings.appOrder) : []
+        }
+
+        function setAppOrder(updatedAppOrder) {
+            settings.appOrder = JSON.stringify(updatedAppOrder)
+        }
+
+        function getArrangedGroups() {
+            return settings.arrangedGroups.length > 0 ? JSON.parse(settings.arrangedGroups) : ({})
+        }
+
+        function setArrangedGroups(updatedArrangedGroups) {
+            settings.arrangedGroups = JSON.stringify(updatedArrangedGroups)
         }
     }
 

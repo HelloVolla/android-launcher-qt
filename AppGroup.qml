@@ -13,6 +13,9 @@ Item {
     implicitHeight: groupColumn.height
 
     property string groupLabel
+    property string groupKey
+    property var launcher
+    property bool isEmptyCustomGroup: false
     property var messageApp
     property string phoneApp
     property string textInput: ""
@@ -29,10 +32,26 @@ Item {
 
     property bool unreadMessages: false
     property bool newCalls: false
-    property bool isHeaderVisible: groupIndex !== selectedGroupIndex
-    property bool isHeader2Visible: groupIndex === selectedGroupIndex && groupIndex > 0 && groupLabel.toLowerCase()
+    property bool isHeaderVisible: groupIndex !== selectedGroupIndex || isEmptyCustomGroup
+    property bool isHeader2Visible: groupIndex === selectedGroupIndex && groupIndex > 0 &&
+                                    groupLabel.toLowerCase() && !isEmptyCustomGroup
     property bool isGridVisible: groupIndex === selectedGroupIndex
+    property bool arrangeDropExpanded: false
+    property bool isArrangeDropTarget: groupItem.launcher
+                                       ? groupItem.launcher.arrangeDropTargetIndex === groupIndex : false
+    property bool hasCrossGroupDropPreview: groupItem.launcher && groupItem.arrangingApps &&
+                                           groupItem.launcher.arrangeDragSourceGroupIndex >= 0 &&
+                                           groupItem.launcher.arrangeDragSourceGroupIndex !== groupIndex &&
+                                           groupItem.launcher.arrangeDropTargetIndex === groupIndex &&
+                                           groupItem.launcher.arrangeDropTargetAppIndex >= 0
+    property string arrangeDropTargetItemId: groupItem.launcher
+                                             ? groupItem.launcher.arrangeDropTargetItemId : ""
+    property bool isArrangeSourceCollapsed: groupItem.launcher && groupItem.arrangingApps &&
+                                           groupItem.launcher.arrangeDragSourceGroupIndex === groupIndex &&
+                                           groupItem.launcher.arrangeDropExpandedIndex >= 0 &&
+                                           groupItem.launcher.arrangeDropExpandedIndex !== groupIndex
     property bool showAppNames: true
+    property bool arrangingApps: false
 
     property var accentColor
     property var notificationData:""
@@ -40,6 +59,7 @@ Item {
     property var labelMap: ({})
     property var apps: []
     property var pinnedShortcuts: []
+    property var appOrder: []
 
     Component.onCompleted: {
         columnCount = Screen.desktopAvailableWidth < 446 ? 4 : Screen.desktopAvailableWidth > 800 ? 8 : 5
@@ -85,16 +105,75 @@ Item {
                         groupItem.innerSpacing / 2 : groupItem.innerSpacing
     }
 
-    function showApps(appsShouldBeVisible) {
-        groupGrid.visible = appsShouldBeVisible
-        groupHeader.visible = !appsShouldBeVisible
-    }
-
     function removePinnedShortcut(shortcutId) {
         if (groupItem.groupIndex === 0) {
             groupItem.pinnedShortcuts = groupItem.pinnedShortcuts.filter(function(item) {
                 return item.shortcutId !== shortcutId
             })
+        }
+    }
+
+    function getArrangementTargetAt(rootX, rootY) {
+        var launcher = groupItem.launcher
+        var headerPoint = groupHeader.mapFromItem(launcher, rootX, rootY)
+        if (groupItem.arrangingApps && groupHeader.visible &&
+                headerPoint.x >= 0 && headerPoint.x <= groupHeader.width &&
+                headerPoint.y >= 0 && headerPoint.y <= groupHeader.height) {
+            return { "groupIndex": groupItem.groupIndex, "groupKey": groupItem.groupKey,
+                     "groupLabel": groupItem.groupLabel, "itemId": "", "isHeader": true,
+                     "itemIndex": -1,
+                     "needsExpand": !groupGrid.visible }
+        }
+
+        var emptyHintPoint = emptyGroupDropHint.mapFromItem(launcher, rootX, rootY)
+        if (emptyGroupDropHint.visible && emptyHintPoint.x >= 0 &&
+                emptyHintPoint.x <= emptyGroupDropHint.width && emptyHintPoint.y >= 0 &&
+                emptyHintPoint.y <= emptyGroupDropHint.height) {
+            return { "groupIndex": groupItem.groupIndex, "groupKey": groupItem.groupKey,
+                     "groupLabel": groupItem.groupLabel, "itemId": "", "isHeader": false,
+                     "itemIndex": groupModel.count,
+                     "needsExpand": false }
+        }
+
+        if (!groupGrid.visible) return null
+        var gridPoint = groupGrid.mapFromItem(launcher, rootX, rootY)
+        if (gridPoint.x < 0 || gridPoint.x > groupGrid.width ||
+                gridPoint.y < 0 || gridPoint.y > groupGrid.height) return null
+
+        var targetIndex = groupGrid.indexAt(gridPoint.x, gridPoint.y)
+        var itemId = targetIndex >= 0 ? groupModel.get(targetIndex).itemId : ""
+        if (targetIndex < 0) targetIndex = groupModel.count
+        return { "groupIndex": groupItem.groupIndex, "groupKey": groupItem.groupKey,
+                 "groupLabel": groupItem.groupLabel, "itemId": itemId, "isHeader": false,
+                 "itemIndex": targetIndex,
+                 "needsExpand": false }
+    }
+
+    function getCurrentModelApps() {
+        return groupModel.modelArr
+    }
+
+    function moveAppBefore(itemId, targetItemId) {
+        var fromIndex = -1
+        var targetIndex = -1
+        for (var i = 0; i < groupModel.count; i++) {
+            if (groupModel.get(i).itemId === itemId) fromIndex = i
+            if (groupModel.get(i).itemId === targetItemId) targetIndex = i
+        }
+        if (fromIndex < 0 || targetIndex < 0 || fromIndex === targetIndex || fromIndex + 1 === targetIndex) return
+
+        groupModel.move(fromIndex, fromIndex < targetIndex ? targetIndex - 1 : targetIndex, 1)
+
+        var modelFromIndex = groupModel.modelArr.findIndex(function(app) {
+            return app.itemId === itemId
+        })
+        var modelTargetIndex = groupModel.modelArr.findIndex(function(app) {
+            return app.itemId === targetItemId
+        })
+        if (modelFromIndex >= 0 && modelTargetIndex >= 0) {
+            var app = groupModel.modelArr.splice(modelFromIndex, 1)[0]
+            if (modelFromIndex < modelTargetIndex) modelTargetIndex--
+            groupModel.modelArr.splice(modelTargetIndex, 0, app)
         }
     }
 
@@ -107,7 +186,7 @@ Item {
 
         Button {
             id: groupHeader
-            visible: groupItem.isHeaderVisible
+            visible: groupItem.isHeaderVisible || groupItem.arrangingApps
             anchors.horizontalCenter: parent.horizontalCenter
             flat: true
             text: groupItem.groupLabel
@@ -119,10 +198,14 @@ Item {
                 font.pointSize: groupItem.headerPointSize
             }
             background: Rectangle {
-                color: "transparent"
-                border.color: Universal.foreground
-                opacity: 0.5
+                color: groupItem.isArrangeDropTarget ? groupItem.accentColor : "transparent"
+                border.color: groupItem.isArrangeDropTarget ? mainView.accentTextColor : Universal.foreground
+                opacity: groupItem.isArrangeDropTarget ? 1.0 : 0.5
                 radius: height / 2
+            }
+            scale: groupItem.isArrangeDropTarget ? 1.06 : 1.0
+            Behavior on scale {
+                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
             }
 
             onClicked: {
@@ -130,13 +213,16 @@ Item {
             }
 
             onPressAndHold: {
-                if (groupHeader.text !== "AAAA") groupItem.parent.openGroupContextMenu(groupHeader, groupGrid)
+                if (!groupItem.arrangingApps && groupHeader.text !== "AAAA") {
+                    groupItem.parent.openGroupContextMenu(groupHeader, groupGrid)
+                }
             }
+
         }
 
         Label {
             id: groupHeader2
-            visible: groupItem.isHeader2Visible
+            visible: groupItem.isHeader2Visible && !groupItem.arrangingApps
             anchors.horizontalCenter: parent.horizontalCenter
             topPadding: groupItem.componentSpacing / 2
             bottomPadding: groupItem.componentSpacing / 2
@@ -155,21 +241,73 @@ Item {
         GridView {
             id: groupGrid
             width: parent.width
-            height: contentHeight
+            height: groupItem.isArrangeSourceCollapsed ? 0 :
+                    contentHeight + (groupItem.hasCrossGroupDropPreview ? cellHeight : 0)
             cellHeight: groupItem.showAppNames ? parent.width / groupItem.columnCount * 1.28 : parent.width / groupItem.columnCount
             cellWidth: parent.width / groupItem.columnCount
-            visible: groupItem.isGridVisible
+            visible: groupItem.isGridVisible || (groupItem.arrangingApps &&
+                     (groupItem.arrangeDropExpanded ||
+                      groupItem.launcher.arrangeDragSourceGroupIndex === groupItem.groupIndex))
+            clip: !groupItem.isArrangeSourceCollapsed
+            opacity: visible ? 1.0 : 0.0
+            Behavior on opacity {
+                NumberAnimation { duration: 220; easing.type: Easing.OutCubic }
+            }
             interactive: false
 
             model: groupModel
 
             currentIndex: -1
+            moveDisplaced: Transition {
+                NumberAnimation {
+                    properties: "x,y"
+                    duration: 180
+                    easing.type: Easing.OutCubic
+                }
+            }
 
             delegate: Rectangle {
                 id: gridCell
                 width: groupGrid.cellWidth
                 height: groupGrid.cellHeight
                 color: "transparent"
+                opacity: groupItem.isArrangeSourceCollapsed && !arrangeDragArea.dragArmed ? 0 : 1
+                transform: [
+                    Translate { id: floatOffset },
+                    Translate {
+                        id: insertPreviewOffset
+                        Behavior on x {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+                        Behavior on y {
+                            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                        }
+                    }
+                ]
+                scale: groupItem.arrangingApps && groupGrid.visible && !arrangeDragArea.dragArmed
+                       ? 1.0 + groupItem.launcher.arrangeFloatProgress * 0.06 : 1.0
+                Binding {
+                    target: floatOffset
+                    property: "y"
+                    value: groupItem.arrangingApps && groupGrid.visible && !arrangeDragArea.dragArmed
+                           ? (groupItem.launcher.arrangeFloatProgress - 0.5) * -5 : 0
+                }
+                Binding {
+                    target: insertPreviewOffset
+                    property: "x"
+                    value: groupItem.hasCrossGroupDropPreview &&
+                           index >= groupItem.launcher.arrangeDropTargetAppIndex
+                           ? ((index + 1) % groupItem.columnCount -
+                              index % groupItem.columnCount) * groupGrid.cellWidth : 0
+                }
+                Binding {
+                    target: insertPreviewOffset
+                    property: "y"
+                    value: groupItem.hasCrossGroupDropPreview &&
+                           index >= groupItem.launcher.arrangeDropTargetAppIndex
+                           ? (Math.floor((index + 1) / groupItem.columnCount) -
+                              Math.floor(index / groupItem.columnCount)) * groupGrid.cellHeight : 0
+                }
 
                 property var gradientColor: Universal.background
                 property var overlayColor: Universal.foreground
@@ -194,20 +332,29 @@ Item {
                     text: model.label
                     contentItem: Column {
                         spacing: groupItem.showAppNames ? gridCell.width * 0.25 : 0
-                        Image {
-                            id: buttonIcon
+                        Item {
+                            id: iconContainer
                             anchors.horizontalCenter: parent.horizontalCenter
-                            source: model.package in groupItem.iconMap && (model.shortcutId === undefined || model.shortcutId.length === 0) && desaturation === 1.0
-                                    ? Qt.resolvedUrl(groupItem.iconMap[model.package]) : "data:image/png;base64," + model.icon
                             width: gridButton.width * 0.35
-                            height: gridButton.width * 0.35
-                            cache: false
-
+                            height: width
+                            Image {
+                                id: buttonIcon
+                                anchors.fill: parent
+                                source: model.package in groupItem.iconMap && (model.shortcutId === undefined || model.shortcutId.length === 0) && desaturation === 1.0
+                                        ? Qt.resolvedUrl(groupItem.iconMap[model.package]) : "data:image/png;base64," + model.icon
+                                cache: false
+                            }
                             ColorOverlay {
                                 anchors.fill: buttonIcon
                                 source: buttonIcon
                                 color: gridCell.overlayColor
                                 visible: (model.package in groupItem.iconMap) && model.shortcutId === undefined && desaturation === 1.0
+                            }
+                            Desaturate {
+                                anchors.fill: buttonIcon
+                                source: buttonIcon
+                                desaturation: groupItem.desaturation
+                                visible: groupItem.desaturation > 0
                             }
                         }
                         Label {
@@ -224,6 +371,10 @@ Item {
                         }
                     }
                     flat:true
+                    scale: groupItem.arrangingApps && groupItem.arrangeDropTargetItemId === model.itemId ? 1.08 : 1.0
+                    Behavior on scale {
+                        NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                    }
                     background: Rectangle {
                         color: "transparent"
                         border.color: "transparent"
@@ -253,6 +404,7 @@ Item {
                         }
                     }
                     onPressAndHold: {
+                        if (groupItem.arrangingApps) return
                         groupGrid.currentIndex = index
                         if (model.shortcutId !== undefined && model.shortcutId.length > 0) {
                             var modelElem = groupModel.modelArr.filter(modelElem => modelElem.shortcutId === model.shortcutId)
@@ -263,18 +415,14 @@ Item {
                     }
                 }
 
-                Desaturate {
-                    anchors.fill: gridButton
-                    source: gridButton
-                    desaturation: groupItem.desaturation
-                }
-
                 LinearGradient {
                     id: labelTruncator
-                    height: parent.height
-                    width: parent.width
-                    start: Qt.point(parent.width - groupItem.innerSpacing, 0)
-                    end: Qt.point(parent.width,0)
+                    x: gridButton.contentItem.x + buttonLabel.x + buttonLabel.width - width
+                    y: gridButton.contentItem.y + buttonLabel.y
+                    height: buttonLabel.height
+                    width: Math.min(groupItem.innerSpacing, buttonLabel.width)
+                    start: Qt.point(0, 0)
+                    end: Qt.point(width, 0)
                     gradient: Gradient {
                         GradientStop {
                             position: 0.0
@@ -285,7 +433,8 @@ Item {
                             color: gridCell.gradientColor
                         }
                     }
-                    visible: groupItem.backgroundOpacity === 1.0
+                    visible: groupItem.backgroundOpacity === 1.0 &&
+                             buttonLabel.contentWidth > buttonLabel.width
                 }
 
                 Rectangle {
@@ -319,6 +468,77 @@ Item {
                         color.b = 1 - color.b
                     }
                 }
+
+                MouseArea {
+                    id: arrangeDragArea
+                    anchors.fill: parent
+                    enabled: groupItem.arrangingApps
+                    z: 3
+                    preventStealing: dragArmed
+                    pressAndHoldInterval: 350
+
+                    property real pressOffsetX: 0
+                    property real pressOffsetY: 0
+                    property bool dragArmed: false
+                    property bool hasDragged: false
+                    property string appItemId: ""
+                    property int appGroupIndex: -1
+
+                    onPressed: {
+                        pressOffsetX = mouse.x
+                        pressOffsetY = mouse.y
+                        appItemId = gridCell.appItemId
+                        appGroupIndex = gridCell.appGroupIndex
+                        groupItem.launcher.arrangeDragSourceGroupIndex = appGroupIndex
+                        dragArmed = false
+                        hasDragged = false
+                    }
+                    onPressAndHold: {
+                        dragArmed = true
+                        gridCell.z = 4
+                        var launcher = groupItem.launcher
+                        var point = arrangeDragArea.mapToItem(launcher, mouse.x, mouse.y)
+                        launcher.startArrangeDrag(gridCell, appGroupIndex, appItemId,
+                                                  point.x, point.y, pressOffsetX, pressOffsetY)
+                    }
+                    onPositionChanged: {
+                        if (dragArmed) {
+                            hasDragged = true
+                            var launcher = groupItem.launcher
+                            var rootPoint = arrangeDragArea.mapToItem(launcher, mouse.x, mouse.y)
+                            launcher.updateArrangeDrag(rootPoint.x, rootPoint.y)
+                            launcher.updateArrangeDropTargetAt(rootPoint.x, rootPoint.y, arrangeDragArea)
+                        }
+                    }
+                    onReleased: {
+                        var launcher = groupItem.launcher
+                        var itemId = arrangeDragArea.appItemId
+                        var sourceGroupIndex = arrangeDragArea.appGroupIndex
+                        var point = arrangeDragArea.mapToItem(launcher, mouse.x, mouse.y)
+                        var shouldCommit = dragArmed && hasDragged
+                        gridCell.z = 0
+                        dragArmed = false
+                        if (shouldCommit) {
+                            launcher.updateArrangeDropTargetAt(point.x, point.y, arrangeDragArea)
+                            launcher.completeArrangeDrop(itemId, sourceGroupIndex)
+                        } else {
+                            launcher.endArrangeDrag()
+                        }
+                    }
+                    onCanceled: {
+                        var launcher = groupItem.launcher
+                        var sourceGroupKey = groupItem.groupKey
+                        var shouldRestoreOrder = hasDragged
+                        gridCell.z = 0
+                        dragArmed = false
+                        hasDragged = false
+                        launcher.endArrangeDrag()
+                        if (shouldRestoreOrder) launcher.refreshAppGroups(sourceGroupKey)
+                    }
+                }
+
+                property string appItemId: model.itemId
+                property int appGroupIndex: groupItem.groupIndex
             }
 
             Behavior on contentHeight {
@@ -326,6 +546,20 @@ Item {
                     duration: 250.0
                 }
             }
+        }
+
+        Label {
+            id: emptyGroupDropHint
+            visible: groupItem.isEmptyCustomGroup && groupModel.count === 0 &&
+                     (groupItem.isGridVisible || (groupItem.arrangingApps && groupItem.arrangeDropExpanded))
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("Drag apps here")
+            color: Universal.foreground
+            opacity: 0.65
+            font.pointSize: groupItem.labelPointSize
+            topPadding: groupItem.componentSpacing
+            bottomPadding: groupItem.componentSpacing
         }
 
         WorkerScript {
@@ -338,7 +572,7 @@ Item {
                 console.debug("AppGroup " + groupIndex + " | Worker message received")
                 groupModel.modelArr = messageObject.apps
                 groupHeader.text = groupLabel.toLowerCase() === "apps"  ? "+" + groupModel.count + " " + groupLabel : groupLabel
-                groupItem.visible = groupModel.count > 0
+                groupItem.visible = groupModel.count > 0 || groupItem.isEmptyCustomGroup
             }
 
             Component.onCompleted: {
@@ -369,6 +603,7 @@ Item {
                     groupModelWorker.sendMessage({
                         "apps": groupItem.pinnedShortcuts.concat(groupItem.apps),
                         "labelMap" : groupItem.labelMap,
+                        "appOrder": groupItem.appOrder,
                         "model" : groupModel,
                         "text" : groupItem.textInput
                     })
@@ -377,6 +612,7 @@ Item {
                     pendingMessage = {
                         "apps": groupItem.pinnedShortcuts.concat(groupItem.apps),
                         "labelMap" : groupItem.labelMap,
+                        "appOrder": groupItem.appOrder,
                         "model" : groupModel,
                         "text" : groupItem.textInput
                     }
@@ -438,16 +674,25 @@ Item {
                 })
 
                 groupHeader.text = groupLabel.toLowerCase() === "apps"  ? "+" + count + " " + groupLabel : groupLabel
-                groupItem.visible = count > 0
+                groupItem.visible = count > 0 || groupItem.isEmptyCustomGroup
                 sortModel()
             }
 
             function sortModel() {
                 var n;
                 var i;
+                var orderIndex = {}
+                for (i = 0; i < groupItem.appOrder.length; i++) {
+                    orderIndex[groupItem.appOrder[i]] = i
+                }
                 for (n = 0; n < count; n++) {
                     for (i=n+1; i < count; i++) {
-                        if (get(n).label.toLowerCase() > get(i).label.toLowerCase()) {
+                        var firstOrder = orderIndex[get(n).itemId]
+                        var secondOrder = orderIndex[get(i).itemId]
+                        var shouldMove = firstOrder !== undefined || secondOrder !== undefined
+                                ? (firstOrder === undefined || (secondOrder !== undefined && firstOrder > secondOrder))
+                                : get(n).label.toLowerCase() > get(i).label.toLowerCase()
+                        if (shouldMove) {
                             move(i, n, 1);
                             n = 0;
                         }
