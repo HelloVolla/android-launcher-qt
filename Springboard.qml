@@ -888,7 +888,8 @@ LauncherPage {
             Item {
                 id: phoneWidgetsPlaceholder
                 width: parent.width
-                height: springBoard.compactWidgetLayout
+                height: springBoard.compactWidgetLayout &&
+                        springBoard.textInput.trim().length === 0
                         ? Math.min(springBoard.compactWidgetContentHeight(),
                                    Math.max(0, springBoard.phoneAndroidWidgetBottomY() -
                                                 springBoard.phoneWidgetsPlaceholderTop))
