@@ -426,8 +426,14 @@ public final class AndroidWidgetHostController {
         RectF coveringBounds = widgetFrameBounds(coveringFrame);
         float coveringArea = coveringBounds.width() * coveringBounds.height();
         List<RectF> revealedBounds = new ArrayList<>();
-        for (RectF storedBounds : builtInWidgetBounds.values()) {
+        for (Map.Entry<Integer, RectF> entry : builtInWidgetBounds.entrySet()) {
+            RectF storedBounds = entry.getValue();
             RectF builtInBounds = pageOffsetBuiltInBounds(storedBounds);
+            if (entry.getKey() == activeBuiltInWidgetId) {
+                RectF overlap = new RectF(builtInBounds);
+                if (overlap.intersect(coveringBounds)) revealedBounds.add(overlap);
+                continue;
+            }
             if (builtInBounds.width() * builtInBounds.height() < coveringArea &&
                     coveringBounds.contains(builtInBounds)) {
                 revealedBounds.add(builtInBounds);
@@ -451,18 +457,6 @@ public final class AndroidWidgetHostController {
             frame.refreshWidgetVisibility();
             frame.invalidate();
         }
-    }
-
-    private boolean isOccludedByActiveBuiltInWidget(int widgetId) {
-        if (activeBuiltInWidgetId < 0) return false;
-        RectF storedBounds = builtInWidgetBounds.get(activeBuiltInWidgetId);
-        WidgetFrame frame = widgetFrames.get(widgetId);
-        if (storedBounds == null || frame == null) return false;
-        RectF builtInBounds = pageOffsetBuiltInBounds(storedBounds);
-        RectF frameBounds = new RectF(frame.getLeft() + frame.getTranslationX(),
-                frame.getTop(), frame.getRight() + frame.getTranslationX(),
-                frame.getBottom());
-        return RectF.intersects(builtInBounds, frameBounds);
     }
 
     private void updateWidgetLayout(Map message) {
@@ -877,8 +871,7 @@ public final class AndroidWidgetHostController {
 
         void refreshWidgetVisibility() {
             animate().cancel();
-            if (widgetVisible &&
-                    !AndroidWidgetHostController.this.isOccludedByActiveBuiltInWidget(widgetId)) {
+            if (widgetVisible) {
                 setAlpha(1f);
                 setVisibility(View.VISIBLE);
             } else {
@@ -1200,12 +1193,16 @@ public final class AndroidWidgetHostController {
         protected void dispatchDraw(Canvas canvas) {
             if (editMode) {
                 int step = dpToPixels(GRID_SIZE_DP);
+                int saveCount = canvas.save();
+                canvas.clipRect(0, editUiPassThroughBottomPixels,
+                        getWidth(), getHeight());
                 for (int x = step; x < getWidth(); x += step) {
                     canvas.drawLine(x, 0, x, getHeight(), gridPaint);
                 }
                 for (int y = step; y < getHeight(); y += step) {
                     canvas.drawLine(0, y, getWidth(), y, gridPaint);
                 }
+                canvas.restoreToCount(saveCount);
             }
             super.dispatchDraw(canvas);
         }
