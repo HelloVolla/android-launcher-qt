@@ -27,7 +27,7 @@ WorkerScript.onMessage = function(message) {
         if (a.label.toLowerCase() < b.label.toLowerCase())
             return -1;
         if (a.label.toLowerCase() > b.label.toLowerCase())
-            return
+            return 1
         return 0
     })
 

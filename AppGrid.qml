@@ -323,23 +323,23 @@ LauncherPage {
 
         var assignments = settings.getArrangedGroups()
         assignments[itemId] = { "key": groupKey, "label": groupLabel }
+        var customGroups = settings.getCustomGroups()
+        var appToMove = appLauncher.getAllApps().concat(appLauncher.pinnedShortcuts).find(function(app) {
+            return appLauncher.appIdentifier(app) === itemId
+        })
+        var customGroupItemId = appToMove && appToMove.shortcutId !== undefined
+                ? appToMove.shortcutId : appToMove ? appToMove.package : itemId
+        Object.keys(customGroups).forEach(function(name) {
+            customGroups[name] = customGroups[name].filter(function(id) {
+                return id !== customGroupItemId
+            })
+        })
         if (groupKey.indexOf("custom:") === 0) {
-            var customGroups = settings.getCustomGroups()
-            var appToMove = appLauncher.getAllApps().concat(appLauncher.pinnedShortcuts).find(function(app) {
-                return appLauncher.appIdentifier(app) === itemId
-            })
-            var customGroupItemId = appToMove && appToMove.shortcutId !== undefined
-                    ? appToMove.shortcutId : appToMove ? appToMove.package : itemId
-            Object.keys(customGroups).forEach(function(name) {
-                customGroups[name] = customGroups[name].filter(function(id) {
-                    return id !== customGroupItemId
-                })
-            })
             if (customGroups[groupLabel] !== undefined && customGroups[groupLabel].indexOf(customGroupItemId) < 0) {
                 customGroups[groupLabel].push(customGroupItemId)
             }
-            settings.setCustomGroups(customGroups)
         }
+        settings.setCustomGroups(customGroups)
         settings.setAppOrder(order)
         settings.setArrangedGroups(assignments)
         settings.sync()
