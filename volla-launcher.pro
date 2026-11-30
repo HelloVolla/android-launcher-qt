@@ -71,6 +71,7 @@ DISTFILES += \
     android/src/com/volla/launcher/storage/Users.java \
     android/src/com/volla/launcher/storage/UsersDao.java \
     android/src/com/volla/launcher/util/ContactUtil.java \
+    android/src/com/volla/launcher/util/AndroidWidgetHostController.java \
     android/src/com/volla/launcher/util/MMSManager.java \
     android/src/com/volla/launcher/util/NotificationPlugin.java \
     android/src/com/volla/launcher/util/NotificationUtils.java \

@@ -460,6 +460,34 @@
 <context>
     <name>Settings</name>
     <message>
+        <source>Add Android widget</source>
+        <translation>Android-Widget hinzufügen</translation>
+    </message>
+    <message>
+        <source>Hold a widget to place it. Drag a widget to move it, or drag its lower corner to resize it. Tap empty space to finish arranging.</source>
+        <translation>Halte ein Widget gedrückt, um es zu platzieren. Ziehe ein Widget zum Verschieben oder seine untere Ecke zum Skalieren. Tippe auf freien Platz, um die Anordnung zu beenden.</translation>
+    </message>
+    <message>
+        <source>Widget arrangement instructions</source>
+        <translation>Anleitung zur Widget-Anordnung</translation>
+    </message>
+    <message>
+        <source>Unable to open Android widget picker</source>
+        <translation>Android-Widget-Auswahl konnte nicht geöffnet werden</translation>
+    </message>
+    <message>
+        <source>The selected widget could not be added</source>
+        <translation>Das ausgewählte Widget konnte nicht hinzugefügt werden</translation>
+    </message>
+    <message>
+        <source>Unable to configure the selected widget</source>
+        <translation>Das ausgewählte Widget konnte nicht konfiguriert werden</translation>
+    </message>
+    <message>
+        <source>Unable to save Android widget settings</source>
+        <translation>Android-Widget-Einstellungen konnten nicht gespeichert werden</translation>
+    </message>
+    <message>
         <location filename="../Settings.qml" line="66"/>
         <source>Settings</source>
         <translation type="unfinished">Einstellungen</translation>
@@ -774,6 +802,10 @@
 </context>
 <context>
     <name>Springboard</name>
+    <message>
+        <source>Hold a widget to place it. Drag a widget to move it, or drag its lower corner to resize it. Tap empty space to finish arranging.</source>
+        <translation>Halte ein Widget gedrückt, um es zu platzieren. Ziehe ein Widget zum Verschieben oder seine untere Ecke zum Skalieren. Tippe auf freien Platz, um die Anordnung zu beenden.</translation>
+    </message>
     <message>
         <location filename="../Springboard.qml" line="25"/>
         <source>Monday</source>

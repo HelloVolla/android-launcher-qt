@@ -729,18 +729,25 @@ LauncherPage {
         width: parent.width - mainView.innerSpacing * 4
         modal: true
         dim: false
-
         property var app
         property var backgroundColor: "#292929"
         property string groupName: ""
 
         onAboutToShow: {
+            AN.SystemDispatcher.dispatch(
+                        "volla.launcher.androidWidget.modalVisibility",
+                        {"id": "app-grid-group", "visible": true})
             groupDialog.backgroundColor = mainView.fontColor.toString() === "white" || mainView.fontColor.toString() === "#ffffff"
                     ? "#292929" : "#CCCCCC"
         }
 
         onGroupNameChanged: {
             groupNameField.text = groupName
+        }
+        onClosed: {
+            AN.SystemDispatcher.dispatch(
+                        "volla.launcher.androidWidget.modalVisibility",
+                        {"id": "app-grid-group", "visible": false})
         }
 
         background: Rectangle {

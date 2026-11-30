@@ -50,6 +50,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import com.volla.launcher.util.NotificationPlugin;
 import com.volla.launcher.util.QtPluginLinker;
+import com.volla.launcher.util.AndroidWidgetHostController;
 import android.content.ServiceConnection;
 import android.content.ComponentName;
 import android.os.IBinder;
@@ -74,6 +75,7 @@ public class ReceiveTextActivity extends AndroidNativeActivity implements SMSUpd
     public static ReceiveTextActivity instance;
     private String channel_d;
     SMSUpdateManager smsUpdateManager;
+    private AndroidWidgetHostController androidWidgetHostController;
 
     private static Map pendingShortcutMessage;
     static {
@@ -159,6 +161,8 @@ public class ReceiveTextActivity extends AndroidNativeActivity implements SMSUpd
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         }
 
+        androidWidgetHostController = new AndroidWidgetHostController(this);
+
         notificationBroadcastReceiver = new NotificationBroadcastReceiver();
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction("com.volla.launcher.notification");
@@ -209,6 +213,9 @@ public class ReceiveTextActivity extends AndroidNativeActivity implements SMSUpd
 
     @Override
     protected void onDestroy() {
+        if (androidWidgetHostController != null) {
+            androidWidgetHostController.onDestroy();
+        }
         super.onDestroy();
         unregisterReceiver(notificationBroadcastReceiver);
     }
@@ -260,9 +267,20 @@ public class ReceiveTextActivity extends AndroidNativeActivity implements SMSUpd
     @Override
     public void onResume() {
         super.onResume();
+        if (androidWidgetHostController != null) {
+            androidWidgetHostController.onResume();
+        }
         Log.d(TAG, "On Resume called");
 	NotificationPlugin.getInstance(ReceiveTextActivity.this).registerListener();
         // todo: Adopt ui mode
+    }
+
+    @Override
+    protected void onPause() {
+        if (androidWidgetHostController != null) {
+            androidWidgetHostController.onPause();
+        }
+        super.onPause();
     }
 
     @Override
@@ -273,6 +291,10 @@ public class ReceiveTextActivity extends AndroidNativeActivity implements SMSUpd
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (androidWidgetHostController != null &&
+                androidWidgetHostController.onActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
         if (requestCode == 2) {
             // TODO: Re-check statistic permission
             Log.d(TAG, "Result for permission request: " + resultCode);
