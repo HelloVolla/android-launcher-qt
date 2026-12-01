@@ -430,6 +430,7 @@ Assistant::Assistant(QObject *parent)
     });
     connect(m_engine, &AssistantEngine::answered, this, &Assistant::response);
     connect(m_engine, &AssistantEngine::decided, this, &Assistant::decision);
+    connect(this, &Assistant::unloadRequested, m_engine, &AssistantEngine::unload);
 
     m_thread.start();
 }
@@ -449,6 +450,11 @@ QString Assistant::configUrl() const
 #endif
 }
 
+void Assistant::release()
+{
+    qDebug() << "Assistant | Release requested";
+    emit unloadRequested();
+}
 bool Assistant::writeConfig(const QString &json)
 {
 #ifdef VOLLA_ASSISTANT

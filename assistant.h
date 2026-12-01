@@ -23,6 +23,9 @@ public:
 
 public slots:
     void load();
+    // Free the native state and report that a reload is needed.
+    void unload();
+
     void query(const QString &prompt);
     // Pick the app that should handle the prompt and report it via decided().
     void decide(const QString &prompt, const QStringList & keys, const QStringList & desc,
@@ -39,8 +42,6 @@ signals:
 
 private:
     #define RULE "Select the application that will be helpfull based on user's query, user's query will be one of German, Dutch, Norwegian or English."
-    // Free the native state and report that a reload is needed.
-    void unload();
 
     bool m_loaded = false;
     bool m_isThinker = false;
@@ -69,6 +70,7 @@ public:
 public slots:
     // Load the model.
     void init();
+    void release();
     // Ask the assistant. Queued behind init(), so it is safe to call while
     // the model is still loading.
     void ask(const QString &prompt);
@@ -86,6 +88,7 @@ signals:
     void queryRequested(const QString &prompt);
     void decideRequested(const QString &prompt, const QStringList & keys, const QStringList & desc,
                          const QString & rule, qint16 nOptions);
+    void unloadRequested();
 
 private:
     QThread m_thread;

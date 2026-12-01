@@ -40,6 +40,8 @@ LauncherPage {
     onIsCurrentPageChanged: {
         if (isCurrentPage){
             if (si) si.activate()
+        }else if (si && typeof si.deactivate === "function"){
+            si.deactivate()
         }
     }
 
