@@ -1,8 +1,10 @@
 #include "assistant.h"
 
+#include <QCryptographicHash>
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QRegularExpression>
@@ -124,6 +126,58 @@ void appendAssistantTurn()
     g_state.messages = extend_messages(g_state.messages, "<|im_end|>");
 }
 
+// Build the system prompt based on available plugins.
+QString buildSystemPrompt(const QString &fixedPrompt, const QJsonObject &config)
+{
+    const QJsonObject pluginPrompts = config.value(QStringLiteral("plugin_prompts")).toObject();
+    const QJsonArray available = config.value(QStringLiteral("available_plugins")).toArray();
+
+    QStringList parts;
+    for (const QJsonValue &key : available) {
+        const QString part = pluginPrompts.value(key.toString()).toString().trimmed();
+        if (!part.isEmpty())
+            parts << part;
+    }
+    if (parts.isEmpty())
+        return fixedPrompt;
+
+    const QString endTag = QStringLiteral("<|im_end|>");
+    QString prompt = fixedPrompt.trimmed();
+    const bool hasEndTag = prompt.endsWith(endTag);
+    if (hasEndTag)
+        prompt.chop(endTag.size());
+
+    prompt = prompt.trimmed() + QLatin1Char('\n') + parts.join(QLatin1Char('\n'));
+    if (hasEndTag)
+        prompt += QLatin1Char(' ') + endTag;
+    return prompt;
+}
+
+// Hash the system prompt model path and n_ctx to get a unique cache file name.
+QString cacheFileFor(const QString &cacheDir, const QString &systemPrompt,
+                     const QString &modelPath, int nCtx)
+{
+    QCryptographicHash hash(QCryptographicHash::Sha1);
+    hash.addData(systemPrompt.toUtf8());
+    hash.addData(QByteArray("\n--model:") + modelPath.toUtf8());
+    hash.addData(QByteArray("\n--n_ctx:") + QByteArray::number(nCtx));
+    return cacheDir + QStringLiteral("/cache-")
+           + QString::fromLatin1(hash.result().toHex().left(16)) + QStringLiteral(".bin");
+}
+
+// Delete kv-caches.
+void removeStaleCaches(const QString &cacheDir, const QString &keepPath)
+{
+    QDir dir(cacheDir);
+    const QStringList files = dir.entryList({QStringLiteral("cache-*.bin"), QStringLiteral("cache.bin")},
+                                            QDir::Files);
+    const QString keepName = QFileInfo(keepPath).fileName();
+    for (const QString &name : files) {
+        if (name != keepName && dir.remove(name))
+            qDebug() << "Assistant | Removed stale kv-cache" << name;
+    }
+}
+
 } // namespace
 
 #endif // VOLLA_ASSISTANT
@@ -167,7 +221,6 @@ void AssistantEngine::load()
     // the config itself says where the shared models are.
     const char *configFile = mh_path(MH_FILE_CONFIG);
     const QString configPath = configFile != nullptr ? QString::fromUtf8(configFile) : QString();
-    const QString cachePath = cacheDir + QStringLiteral("/cache.bin");
 
     if (configPath.isEmpty() || !QFileInfo::exists(configPath)) {
         emit failed(tr("Assistant config is missing at %1").arg(configPath));
@@ -184,13 +237,13 @@ void AssistantEngine::load()
     if (modelPath.isEmpty())
         modelPath = QString::fromUtf8(mh_path(MH_FILE_MODEL));
 
-    QString layaModelPath;
+    QJsonObject configJson;
     {
         QFile file(configPath);
         if (file.open(QIODevice::ReadOnly))
-            layaModelPath = QJsonDocument::fromJson(file.readAll()).object()
-                                .value(QStringLiteral("laya_model_path")).toString();
+            configJson = QJsonDocument::fromJson(file.readAll()).object();
     }
+    QString layaModelPath = configJson.value(QStringLiteral("laya_model_path")).toString();
     if (layaModelPath.isEmpty())
         layaModelPath = QString::fromUtf8(mh_path(MH_FILE_LAYA));
 
@@ -206,16 +259,22 @@ void AssistantEngine::load()
     
     QDir().mkpath(cacheDir);
 
+    const QString systemPrompt = buildSystemPrompt(QString::fromStdString(config.get_system_prompt()),
+                                                   configJson);
+    const QString cachePath = cacheFileFor(cacheDir, systemPrompt, modelPath, config.get_n_ctx());
+    removeStaleCaches(cacheDir, cachePath);
+
     const QByteArray modelUtf8 = modelPath.toUtf8();
     const QByteArray cacheUtf8 = cachePath.toUtf8();
+    const QByteArray systemPromptUtf8 = systemPrompt.toUtf8();
 
     memset(&g_inference, 0, sizeof(llama_inference));
     memset(&g_state, 0, sizeof(state_type));
 
     m_isThinker = config.is_thinker();
 
-    const std::string systemPrompt = config.get_system_prompt();
-    init_default_state(&g_state, systemPrompt.c_str());
+    qDebug() << "Assistant | System prompt:" << systemPrompt;
+    init_default_state(&g_state, systemPromptUtf8.constData());
     load_backend();
 
     g_inference.n_threads = config.get_n_threads();
