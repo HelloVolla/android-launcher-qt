@@ -36,6 +36,7 @@ signals:
     // The engine freed its state and has to be loaded again before the next query.
     void unloaded();
     void failed(const QString &message);
+    void partial(const QString &text);
     void answered(const QString &text);
     // key, best, value, confidence, actProbability, temperature, nTokens, probs
     void decided(const QVariantMap &answer);
@@ -81,6 +82,7 @@ public slots:
 signals:
     void readyChanged();
     void error(const QString &message);
+    void partialResponse(const QString &text);
     void response(const QString &text);
     void decision(const QVariantMap &answer);
 

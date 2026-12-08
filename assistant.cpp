@@ -96,6 +96,17 @@ QString stripThinking(const QString &text)
     return answer.trimmed();
 }
 
+void logSpeed(const inference_stats &stats, int threads)
+{
+    qDebug().nospace() << "Assistant | Prompt: " << stats.n_prompt << " tokens in "
+                       << qRound(stats.prompt_ms) << " ms ("
+                       << (stats.prompt_ms > 0 ? stats.n_prompt * 1000.0 / stats.prompt_ms : 0.0)
+                       << " tok/s), answer: " << stats.n_generated << " tokens in "
+                       << qRound(stats.generate_ms) << " ms ("
+                       << (stats.generate_ms > 0 ? stats.n_generated * 1000.0 / stats.generate_ms : 0.0)
+                       << " tok/s), " << threads << " threads";
+}
+
 void appendUserTurn(const QString &prompt, bool thinker)
 {
     const QByteArray utf8 = prompt.toUtf8();
@@ -110,8 +121,8 @@ void appendUserTurn(const QString &prompt, bool thinker)
 
     g_state.messages = extend_messages(g_state.messages,
                                        thinker
-                                           ? "<|im_end|><|im_start|>assistant\n<think>\n\n</think>\n\n"
-                                           : "<|im_end|><|im_start|>assistant\n");
+                                           ? "<|im_end|>\n<|im_start|>assistant\n"
+                                           : "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n");
 }
 void appendAssistantTurn()
 {
@@ -123,10 +134,9 @@ void appendAssistantTurn()
         return;
 
     g_state.kv_applied_chars = strlen(g_state.messages);
-    g_state.messages = extend_messages(g_state.messages, "<|im_end|>");
+    g_state.messages = extend_messages(g_state.messages, "<|im_end|>\n");
 }
 
-// Build the system prompt based on available plugins.
 QString buildSystemPrompt(const QString &fixedPrompt, const QJsonObject &config)
 {
     const QJsonObject pluginPrompts = config.value(QStringLiteral("plugin_prompts")).toObject();
@@ -138,19 +148,21 @@ QString buildSystemPrompt(const QString &fixedPrompt, const QJsonObject &config)
         if (!part.isEmpty())
             parts << part;
     }
-    if (parts.isEmpty())
-        return fixedPrompt;
 
+    const QString startTag = QStringLiteral("<|im_start|>system");
     const QString endTag = QStringLiteral("<|im_end|>");
-    QString prompt = fixedPrompt.trimmed();
-    const bool hasEndTag = prompt.endsWith(endTag);
-    if (hasEndTag)
-        prompt.chop(endTag.size());
 
-    prompt = prompt.trimmed() + QLatin1Char('\n') + parts.join(QLatin1Char('\n'));
-    if (hasEndTag)
-        prompt += QLatin1Char(' ') + endTag;
-    return prompt;
+    QString body = fixedPrompt.trimmed();
+    if (body.startsWith(startTag))
+        body.remove(0, startTag.size());
+    if (body.endsWith(endTag))
+        body.chop(endTag.size());
+    body = body.trimmed();
+
+    if (!parts.isEmpty())
+        body += QLatin1Char('\n') + parts.join(QLatin1Char('\n'));
+
+    return startTag + QLatin1Char('\n') + body + endTag + QLatin1Char('\n');
 }
 
 // Hash the system prompt model path and n_ctx to get a unique cache file name.
@@ -272,6 +284,8 @@ void AssistantEngine::load()
     memset(&g_state, 0, sizeof(state_type));
 
     m_isThinker = config.is_thinker();
+    qDebug() << "Assistant | Config" << configPath << "is_thinker:" << m_isThinker
+             << "(false = empty <think></think> block, thinking disabled)";
 
     qDebug() << "Assistant | System prompt:" << systemPrompt;
     init_default_state(&g_state, systemPromptUtf8.constData());
@@ -434,9 +448,28 @@ void AssistantEngine::query(const QString &prompt)
         return;
     }
 
+    qDebug().noquote() << "Assistant | New prompt tokens for:"
+                       << QString::fromUtf8(g_state.messages + g_state.kv_applied_chars);
     qDebug() << "Assistant | Running inference";
 
-    const int res = run_inference_stream(&g_inference, &g_state);
+    struct StreamContext {
+        AssistantEngine *engine;
+        QString lastPartial;
+    } stream{this, QString()};
+
+    const auto onText = [](const char *text, size_t len, void *userData) -> int {
+        auto *stream = static_cast<StreamContext *>(userData);
+        const QString partial = stripThinking(QString::fromUtf8(text, static_cast<int>(len)));
+        if (partial != stream->lastPartial) {
+            stream->lastPartial = partial;
+            emit stream->engine->partial(partial);
+        }
+        return 0;
+    };
+
+    inference_stats stats;
+    const int res = run_inference_callback(&g_inference, &g_state, onText, &stream, &stats);
+    logSpeed(stats, g_inference.n_threads);
 
     if (res != 0) {
         unload();
@@ -446,6 +479,7 @@ void AssistantEngine::query(const QString &prompt)
 
     appendAssistantTurn();
 
+    qDebug().noquote() << "Assistant | Raw answer:" << toString(g_state.assistant_response);
     const QString answer = stripThinking(toString(g_state.assistant_response));
 
     if (is_agent_called(answer.toStdString())) {
@@ -487,6 +521,7 @@ Assistant::Assistant(QObject *parent)
             m_startRequested = false;
         emit error(message);
     });
+    connect(m_engine, &AssistantEngine::partial, this, &Assistant::partialResponse);
     connect(m_engine, &AssistantEngine::answered, this, &Assistant::response);
     connect(m_engine, &AssistantEngine::decided, this, &Assistant::decision);
     connect(this, &Assistant::unloadRequested, m_engine, &AssistantEngine::unload);
