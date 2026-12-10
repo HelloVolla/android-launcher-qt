@@ -35,6 +35,7 @@ Item {
     property bool showAppNames: true
 
     property var accentColor
+    property string fontFamilyName
     property var notificationData:""
     property var iconMap: ({})
     property var labelMap: ({})

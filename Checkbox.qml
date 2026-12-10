@@ -14,6 +14,7 @@ CheckBox {
     property bool isToggle: false
     property int startX: 0
     property var accentColor
+    property string fontFamilyName
 
     width: parent.width
     text: qsTr("Chip")
