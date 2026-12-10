@@ -267,7 +267,8 @@ public class ReceiveTextActivity extends AndroidNativeActivity implements SMSUpd
 
     @Override
     public void onRequestPermissionsResult(int requestCode, String permissions[], int[] grantResults) {
-        Log.d(TAG, "Received permission result " + grantResults[0] + " for permission " + String.join(",", permissions));
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        Log.d(TAG, "Received permission result " + Arrays.toString(grantResults) + " for permission " + String.join(",", permissions));
     }
 
     @Override
