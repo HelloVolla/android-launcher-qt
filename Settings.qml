@@ -685,7 +685,7 @@ LauncherPage {
                 Connections {
                     target: AN.SystemDispatcher
 
-                    onDispatched: {
+                    function onDispatched(type, message) {
                         if (type === "volla.launcher.securityModeResponse") {
                             if (message["succeeded"]) {
                                 securitySettingsItemTitle.text = securitySettingsItem.selectedMenuItem.text
@@ -1079,7 +1079,7 @@ LauncherPage {
                     Connections {
                         target: AN.SystemDispatcher
 
-                        onDispatched: {
+                        function onDispatched(type, message) {
                             if (type === "volla.launcher.signalAppNotInstalled") {
                                 mainView.showToast(qsTr("Signal app is not installed"))
                                 for (var i = 0; i < sourceSettingsItemColumn.checkboxes.length; i++) {

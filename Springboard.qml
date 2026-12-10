@@ -56,7 +56,7 @@ LauncherPage {
     Connections {
         target: Qt.inputMethod
 
-        onKeyboardRectangleChanged: {
+        function onKeyboardRectangleChanged() {
             console.debug("Springboard | Keyboard rectangle: " + Qt.inputMethod.keyboardRectangle + ", focus: " + textInputArea.activeFocus)
             if (Qt.rect(0, 0, 0, 0) === Qt.inputMethod.keyboardRectangle && textInputArea.activeFocus) {
                 console.debug("Springboard | Reactivate keyboard")
@@ -841,7 +841,7 @@ LauncherPage {
 
         Connections {
             target: AN.SystemDispatcher
-            onDispatched: {
+            function onDispatched(type, message) {
                 if (type === "volla.launcher.messageResponse") {
                     console.log("Springboard | onDispatched: " + type)
                     if (message["sent"]) {
@@ -1419,7 +1419,7 @@ LauncherPage {
 
                 Connections {
                    target: Qt.application
-                   onStateChanged: {
+                   function onStateChanged() {
                       if (Qt.application.state === Qt.ApplicationActive) {
                           dialerModel.update()
                       }

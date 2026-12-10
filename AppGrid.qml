@@ -857,7 +857,7 @@ LauncherPage {
 
     Connections {
         target: AN.SystemDispatcher
-        onDispatched: {
+        function onDispatched(type, message) {
             if (type === "volla.launcher.appCountResponse") {
                 if (message["appCount"] !== settings.appCount) {
                     console.log("AppGrid | Number of apps: " + message["appCount"] + ", " + settings.appCount)

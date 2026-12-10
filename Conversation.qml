@@ -38,7 +38,7 @@ LauncherPage {
     Connections {
         target: Qt.inputMethod
 
-        onKeyboardRectangleChanged: {
+        function onKeyboardRectangleChanged() {
             console.debug("Conversation | Keyboard rectangle: " + Qt.inputMethod.keyboardRectangle)
 
             var delta = Qt.inputMethod.keyboardRectangle.height === 0
@@ -852,7 +852,7 @@ LauncherPage {
 
     Connections {
         target: AN.SystemDispatcher
-        onDispatched: {
+        function onDispatched(type, message) {
             if (type === "volla.launcher.conversationResponse") {
                 console.log("Conversation | onDispatched: " + type)
                 conversationPage.messages = conversationPage.messages.concat(message["messages"])

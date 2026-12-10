@@ -1434,7 +1434,7 @@ LauncherPage {
 
     Connections {
         target: AN.SystemDispatcher
-        onDispatched: {
+        function onDispatched(type, message) {
             if (type === "volla.launcher.threadResponse") {
                 console.log("Collections | onDispatched: " + type)
                 if (currentCollectionMode === mainView.collectionMode.People

@@ -407,7 +407,7 @@ LauncherPage {
 
     Connections {
         target: AN.SystemDispatcher
-        onDispatched: {
+        function onDispatched(type, message) {
             if (type === "volla.launcher.articleResponse") {
                 console.log("DetailPage | onDispatched: " + type)
                 console.log("DetailPage | title: " + message.title)

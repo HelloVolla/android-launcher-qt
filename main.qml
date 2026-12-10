@@ -1156,7 +1156,7 @@ ApplicationWindow {
         Connections {
             target: AN.SystemDispatcher
             // @disable-check M16
-            onDispatched: {
+            function onDispatched(type, message) {
                 if (type === "volla.launcher.contactResponse") {
                     console.log("MainView | onDispatched: " + type)
                     console.log("MainView | Contacts " + message["blockStart"] + " to " + message["blockEnd"])

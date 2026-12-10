@@ -459,7 +459,7 @@ Item {
 
         Connections {
             target: AN.SystemDispatcher
-            onDispatched: {
+            function onDispatched(type, message) {
                 if (type === "volla.launcher.callCountResponse") {
                     console.log("AppGroup " + groupIndex + " | Missed calls: " + message["callsCount"])
                     groupItem.newCalls = message["callsCount"] > 0
