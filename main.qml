@@ -20,9 +20,10 @@ ApplicationWindow {
     onClosing: close.accepted = false
 
     Connections {
+       id: applicationState
        target: Qt.application
        // @disable-check M16  
-       onStateChanged: {
+       function onStateChanged() {
           if (Qt.application.state === Qt.ApplicationActive) {
               if (isActive) return
               isActive = true
@@ -73,6 +74,10 @@ ApplicationWindow {
           }
        }
     }
+
+    // Qt 6 is already active when the window gets created, so there is no
+    // state change that would load the pages on startup
+    Component.onCompleted: Qt.callLater(applicationState.onStateChanged)
 
     SwipeView {
         id: mainView
