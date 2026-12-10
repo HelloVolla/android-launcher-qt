@@ -88,6 +88,7 @@ ApplicationWindow {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 source: mainView.wallpaper
+                visible: false
             }
             FastBlur {
                 id: fastBlur
