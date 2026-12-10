@@ -24,7 +24,7 @@ ApplicationWindow {
        target: Qt.application
        // @disable-check M16  
        function onStateChanged() {
-          if (Qt.application.state === Qt.ApplicationActive) {
+          if (Qt.application.state === Qt.ApplicationActive || Qt.application.state === Qt.ApplicationInactive) {
               if (isActive) return
               isActive = true
               // Application go in active state
@@ -64,9 +64,9 @@ ApplicationWindow {
               AN.SystemDispatcher.dispatch("volla.launcher.wallpaperAction", {"wallpaperId": mainView.wallpaperId})
               // Load contacts
               AN.SystemDispatcher.dispatch("volla.launcher.checkContactAction", {"timestamp": settings.lastContactsCheck})
-          } else if (Qt.application.state === Qt.ApplicationInactive) {
+          } else if (Qt.application.state === Qt.ApplicationSuspended) {
               // Application go in suspend state
-              console.log("MainView | Application became inactive")
+              console.log("MainView | Application suspended")
               isActive = false
               appGridLoader.active = false
               springboardLoader.active = false
