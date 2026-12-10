@@ -1,10 +1,9 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Universal 2.12
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.12
 import QtQuick.Window 2.2
-import QtGraphicalEffects 1.12
+import Qt5Compat.GraphicalEffects
 import QtPositioning 5.11
 import Qt.labs.settings 1.0
 import FileIO 1.0
