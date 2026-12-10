@@ -37,7 +37,7 @@ import java.util.ArrayList;
 import java.util.GregorianCalendar;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import androidnative.SystemDispatcher;
 import com.volla.launcher.storage.NotificationStorageManager;
 

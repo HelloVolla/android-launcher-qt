@@ -9,8 +9,11 @@ ANDROID_BUILD_DIR=${BUILD_DIR}/com.volla.launcher-${BUILD_TARGET}-${BUILD_ID}/
 RELEASE_DIR=${1:-"$WORKSPACE/releases"}
 RELEASE_DIR="`readlink -fm $RELEASE_DIR`"
 
-#Got the platform from readme of https://github.com/a12e/docker-qt
-SDK_PLATFORM=android-28
+SDK_PLATFORM=android-31
+DEPLOYMENT_SETTINGS=android-volla-launcher-deployment-settings.json
+
+# androiddeployqt is a host tool in Qt 6, it lives in the desktop Qt
+ANDROIDDEPLOYQT=${QT_HOST_PATH:+$QT_HOST_PATH/bin/}androiddeployqt
 
 die() {
   echo $@
@@ -31,15 +34,15 @@ mkdir -p $RELEASE_DIR
 
 cd $BUILD_DIR
 
-# Run qmake, optional: ship the OpenSSL libraries
-qmake -r $WORKSPACE ANDROID_EXTRA_LIBS+=$ANDROID_DEV/lib/libcrypto.so ANDROID_EXTRA_LIBS+=$ANDROID_DEV/lib/libssl.so
+# Run qmake, the OpenSSL libraries come from vendor/android_openssl
+qmake -r $WORKSPACE
 make -j`nproc` || die "Building the sources failed"
 make install INSTALL_ROOT=$ANDROID_BUILD_DIR
 
 # Create APK
 if [[ -z "${ANDROID_KEYSTORE_FILE_CONTENTS}" ]] || [[ -z "${ANDROID_KEYSTORE_PASS}" ]] || [[ -z "${ANDROID_KEYSTORE_ALIAS}" ]]; then
   echo "Creating a Debug APK"
-  androiddeployqt --input android-libvolla-launcher.so-deployment-settings.json \
+  $ANDROIDDEPLOYQT --input $DEPLOYMENT_SETTINGS \
                   --output $ANDROID_BUILD_DIR \
                   --android-platform $SDK_PLATFORM \
                   --deployment bundled \
@@ -48,7 +51,7 @@ else
   echo "Creating a Signed Release apk"
   ANDROID_KEYSTORE_FILE=/tmp/keystore
   echo $ANDROID_KEYSTORE_FILE_CONTENTS | base64 -di > $ANDROID_KEYSTORE_FILE
-  androiddeployqt --input android-libvolla-launcher.so-deployment-settings.json \
+  $ANDROIDDEPLOYQT --input $DEPLOYMENT_SETTINGS \
                   --output $ANDROID_BUILD_DIR \
                   --android-platform $SDK_PLATFORM \
                   --deployment bundled \

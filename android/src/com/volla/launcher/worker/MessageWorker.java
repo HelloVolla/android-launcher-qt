@@ -20,7 +20,7 @@ import android.provider.Telephony.ThreadsColumns;
 import android.provider.Telephony.MmsSms;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.List;

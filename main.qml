@@ -2,8 +2,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Window 2.2
 import QtQuick.Controls.Universal 2.12
-import QtQuick.Controls.Styles 1.4
-import QtGraphicalEffects 1.12
+import Qt5Compat.GraphicalEffects
 import AndroidNative 1.0 as AN
 import Qt.labs.settings 1.0
 import QtQml 2.12
@@ -21,10 +20,11 @@ ApplicationWindow {
     onClosing: close.accepted = false
 
     Connections {
+       id: applicationState
        target: Qt.application
        // @disable-check M16  
-       onStateChanged: {
-          if (Qt.application.state === Qt.ApplicationActive) {
+       function onStateChanged() {
+          if (Qt.application.state === Qt.ApplicationActive || Qt.application.state === Qt.ApplicationInactive) {
               if (isActive) return
               isActive = true
               // Application go in active state
@@ -64,9 +64,9 @@ ApplicationWindow {
               AN.SystemDispatcher.dispatch("volla.launcher.wallpaperAction", {"wallpaperId": mainView.wallpaperId})
               // Load contacts
               AN.SystemDispatcher.dispatch("volla.launcher.checkContactAction", {"timestamp": settings.lastContactsCheck})
-          } else if (Qt.application.state === Qt.ApplicationInactive) {
+          } else if (Qt.application.state === Qt.ApplicationSuspended) {
               // Application go in suspend state
-              console.log("MainView | Application became inactive")
+              console.log("MainView | Application suspended")
               isActive = false
               appGridLoader.active = false
               springboardLoader.active = false
@@ -74,6 +74,10 @@ ApplicationWindow {
           }
        }
     }
+
+    // Qt 6 is already active when the window gets created, so there is no
+    // state change that would load the pages on startup
+    Component.onCompleted: Qt.callLater(applicationState.onStateChanged)
 
     SwipeView {
         id: mainView
@@ -89,6 +93,7 @@ ApplicationWindow {
                 anchors.fill: parent
                 fillMode: Image.PreserveAspectCrop
                 source: mainView.wallpaper
+                visible: false
             }
             FastBlur {
                 id: fastBlur
@@ -1151,7 +1156,7 @@ ApplicationWindow {
         Connections {
             target: AN.SystemDispatcher
             // @disable-check M16
-            onDispatched: {
+            function onDispatched(type, message) {
                 if (type === "volla.launcher.contactResponse") {
                     console.log("MainView | onDispatched: " + type)
                     console.log("MainView | Contacts " + message["blockStart"] + " to " + message["blockEnd"])

@@ -1,6 +1,5 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Controls.Universal 2.12
 
 CheckBox {
@@ -15,6 +14,7 @@ CheckBox {
     property bool isToggle: false
     property int startX: 0
     property var accentColor
+    property string fontFamilyName
 
     width: parent.width
     text: qsTr("Chip")

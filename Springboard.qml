@@ -1,10 +1,9 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Universal 2.12
-import QtQuick.Controls.Styles 1.4
 import QtQuick.Layouts 1.12
 import QtQuick.Window 2.2
-import QtGraphicalEffects 1.12
+import Qt5Compat.GraphicalEffects
 import QtPositioning 5.11
 import Qt.labs.settings 1.0
 import FileIO 1.0
@@ -57,7 +56,7 @@ LauncherPage {
     Connections {
         target: Qt.inputMethod
 
-        onKeyboardRectangleChanged: {
+        function onKeyboardRectangleChanged() {
             console.debug("Springboard | Keyboard rectangle: " + Qt.inputMethod.keyboardRectangle + ", focus: " + textInputArea.activeFocus)
             if (Qt.rect(0, 0, 0, 0) === Qt.inputMethod.keyboardRectangle && textInputArea.activeFocus) {
                 console.debug("Springboard | Reactivate keyboard")
@@ -842,7 +841,7 @@ LauncherPage {
 
         Connections {
             target: AN.SystemDispatcher
-            onDispatched: {
+            function onDispatched(type, message) {
                 if (type === "volla.launcher.messageResponse") {
                     console.log("Springboard | onDispatched: " + type)
                     if (message["sent"]) {
@@ -1420,7 +1419,7 @@ LauncherPage {
 
                 Connections {
                    target: Qt.application
-                   onStateChanged: {
+                   function onStateChanged() {
                       if (Qt.application.state === Qt.ApplicationActive) {
                           dialerModel.update()
                       }

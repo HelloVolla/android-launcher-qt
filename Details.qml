@@ -2,7 +2,7 @@ import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Controls.Universal 2.12
 import QtWebView 1.12
-import QtGraphicalEffects 1.12
+import Qt5Compat.GraphicalEffects
 import AndroidNative 1.0 as AN
 
 LauncherPage {
@@ -407,7 +407,7 @@ LauncherPage {
 
     Connections {
         target: AN.SystemDispatcher
-        onDispatched: {
+        function onDispatched(type, message) {
             if (type === "volla.launcher.articleResponse") {
                 console.log("DetailPage | onDispatched: " + type)
                 console.log("DetailPage | title: " + message.title)

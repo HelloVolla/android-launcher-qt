@@ -1,8 +1,8 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
-import QtQuick.XmlListModel 2.12
+import QtQml.XmlListModel
 import QtQuick.Controls.Universal 2.12
-import QtGraphicalEffects 1.12
+import Qt5Compat.GraphicalEffects
 import AndroidNative 1.0 as AN
 
 LauncherPage {
@@ -242,7 +242,10 @@ LauncherPage {
         delegate: MouseArea {
             id: backgroundItem
             width: parent.width
-            implicitHeight: newsBox.height + mainView.innerSpacing
+            implicitHeight: visible ? newsBox.height + mainView.innerSpacing : 0
+            // The Qt 6 XmlListModel has no XPath predicates, so filter here
+            visible: feedPage.textInput.length === 0
+                     || (model.n_TEXT || "").toLowerCase().indexOf(feedPage.textInput.toLowerCase()) !== -1
 
             Rectangle {
                 id: newsBox
@@ -350,39 +353,30 @@ LauncherPage {
     XmlListModel {
         id: atomFeedModel
         query: "/feed/entry"
-        namespaceDeclarations: "declare default element namespace 'http://www.w3.org/2005/Atom';"
 
-        property string baseQuery: "//entry"
-
-        XmlRole {
+        XmlListModelRole {
             name: "n_TEXT"
-            query: "title/string()"
+            elementName: "title"
         }
-        XmlRole {
-            name: "n_IMAGE"
-            query: "link[@rel='enclosure']/@href/string()"
-        }
-        XmlRole {
+        // Can't select a link by its rel attribute anymore. This takes the
+        // href of the last <link>, which is the alternate one in usual feeds.
+        // The enclosure image is dropped for the same reason.
+        XmlListModelRole {
             name: "n_ID"
-            query: "link[@rel='alternate']/@href/string()"
+            elementName: "link"
+            attributeName: "href"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_DATE"
-            query: "published/string()"
+            elementName: "published"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_STITLE"
-            query: "author/name/string()"
+            elementName: "author/name"
         }
 
         function update(text) {
             console.log("FeedPage | Update Atom model with '" + text + "'")
-            if (text.length > 0) {
-                query = baseQuery + "[contains(lower-case(string(title)), '" + text + "')]"
-
-            } else {
-                query = baseQuery
-            }
         }
 
         function dropData() {
@@ -402,44 +396,42 @@ LauncherPage {
         id: rssFeedModel
         query: "/rss/channel/item"
 
-        property string baseQuery: "/rss/channel/item"
-
-        XmlRole {
+        // Element names are matched without their namespace prefix, so
+        // "content" is media:content and "creator" is dc:creator.
+        XmlListModelRole {
             name: "n_TEXT"
-            query: "title/string()"
+            elementName: "title"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_IMAGE"
-            query: "*[local-name()='content'][1]/@url/string()"
+            elementName: "content"
+            attributeName: "url"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_THUMBNAIL"
-            query: "*[local-name()='thumbnail'][1]/@url/string()"
+            elementName: "thumbnail"
+            attributeName: "url"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_ENCLOSURE"
-            query: "enclosure/@url/string()"
+            elementName: "enclosure"
+            attributeName: "url"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_ID"
-            query: "link/string()"
+            elementName: "link"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_DATE"
-            query: "pubDate/string()"
+            elementName: "pubDate"
         }
-        XmlRole {
+        XmlListModelRole {
             name: "n_STITLE"
-            query: "*[local-name()='creator']/string()"
+            elementName: "creator"
         }
 
         function update(text) {
             console.log("FeedPage | Update RSS model with '" + text + "'")
-            if (text.length > 0) {
-                query = baseQuery + "[contains(lower-case(string(title)), '" + text + "')]"
-            } else {
-                query = baseQuery
-            }
         }
 
         function dropData() {

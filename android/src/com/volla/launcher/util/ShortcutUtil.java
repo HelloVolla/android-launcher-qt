@@ -11,7 +11,7 @@ import android.widget.Toast;
 import java.util.Map;
 import java.util.List;
 import java.util.LinkedList;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 
 public class ShortcutUtil {
 
