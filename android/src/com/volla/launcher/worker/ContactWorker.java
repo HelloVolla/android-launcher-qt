@@ -23,7 +23,7 @@ import java.util.LinkedList;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.IOException;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 
 public class ContactWorker {
 

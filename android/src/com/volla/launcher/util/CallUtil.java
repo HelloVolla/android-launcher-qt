@@ -9,7 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.ContentValues;
 import android.provider.CallLog;
 import java.util.Map;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 
 public class CallUtil {
     private static final String TAG = "CallUtil";

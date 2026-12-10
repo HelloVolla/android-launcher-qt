@@ -12,7 +12,7 @@ import android.util.Base64;
 import android.net.Uri;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteException;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.List;

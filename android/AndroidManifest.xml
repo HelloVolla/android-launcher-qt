@@ -12,9 +12,9 @@
 
     <supports-screens android:largeScreens="true" android:normalScreens="true" android:anyDensity="true" android:smallScreens="true"/>
 
-    <application android:grantUriPermissions="true" android:hardwareAccelerated="true" android:name="org.qtproject.qt5.android.bindings.QtApplication" android:label="Volla" android:icon="@drawable/icon">
+    <application android:grantUriPermissions="true" android:hardwareAccelerated="true" android:name="org.qtproject.qt.android.bindings.QtApplication" android:label="Volla" android:icon="@drawable/icon">
 
-        <!-- org.qtproject.qt5.android.bindings.QtActivity -->
+        <!-- org.qtproject.qt.android.bindings.QtActivity -->
 
         <activity android:configChanges="orientation|uiMode|screenLayout|screenSize|smallestScreenSize|layoutDirection|locale|fontScale|keyboard|keyboardHidden|navigation|mcc|mnc|uiMode" android:name="com.volla.launcher.activity.ReceiveTextActivity" android:exported="true" android:label="Volla" android:theme="@style/AppTheme" android:screenOrientation="unspecified" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize">
             <intent-filter>

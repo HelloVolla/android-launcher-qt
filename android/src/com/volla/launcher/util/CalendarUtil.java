@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.provider.CalendarContract;
 import android.provider.CalendarContract.Events;
 import android.util.Log;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.List;
