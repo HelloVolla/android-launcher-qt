@@ -45,12 +45,18 @@ public:
     QString errorString() const { return m_error; }
     QString directory() const;
 
-    // Absolute path of a model file (it may not exist yet).
+    // downloader points at a temporary file.
     Q_INVOKABLE QString path(File file) const;
-    // True when the active network is metered (mobile data).
+  
+    static QString configFilePath();
+  
+    Q_INVOKABLE bool isOnline() const;
     Q_INVOKABLE bool isMeteredNetwork() const;
     // Re-check the files on disk, e.g. after the user deleted them.
     Q_INVOKABLE void refresh();
+    // Download the server's config with the downloader to a temporary file and
+    // compare its "version" with the installed one.
+    Q_INVOKABLE void checkConfigUpdate();
 
 public slots:
     // Start downloading the missing files. Returns false if nothing was started.
@@ -65,9 +71,14 @@ signals:
     void finished();
     // The download ended without installing everything (also on cancel).
     void failed(const QString &message, bool cancelled);
+    // A config with another version was installed. 
+    void configUpdated(const QString &version);
 
 private:
     static void onNativeProgress(void *user, const void *status);
+    static QString readConfigVersion(const QString &path);
+    static bool registerConfig(const QString &path);
+    void finishConfigCheck();
     void applyStatus(int state, qint64 done, qint64 total, const QString &error);
     void setInstalled(bool value);
     void setDownloading(bool value);
@@ -76,6 +87,8 @@ private:
     bool m_downloading = false;
     qint64 m_doneBytes = 0;
     QString m_error;
+    bool m_checkingConfig = false;
+    QString m_oldConfigVersion;
 };
 
 #endif // MODELHANDLER_H
