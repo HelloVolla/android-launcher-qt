@@ -1,4 +1,5 @@
 #include "assistant.h"
+#include "modelhandler.h"
 
 #include <QCryptographicHash>
 #include <QDebug>
@@ -229,10 +230,7 @@ void AssistantEngine::load()
     const QString cacheDir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
                              + QStringLiteral("/assistant");
 
-    // The launcher's SI config is managed by libmodel_handler (config/<app id>.json);
-    // the config itself says where the shared models are.
-    const char *configFile = mh_path(MH_FILE_CONFIG);
-    const QString configPath = configFile != nullptr ? QString::fromUtf8(configFile) : QString();
+    const QString configPath = ModelHandler::configFilePath();
 
     if (configPath.isEmpty() || !QFileInfo::exists(configPath)) {
         emit failed(tr("Assistant config is missing at %1").arg(configPath));
@@ -538,7 +536,7 @@ Assistant::~Assistant()
 QString Assistant::configUrl() const
 {
 #ifdef VOLLA_ASSISTANT
-    return QUrl::fromLocalFile(QString::fromUtf8(mh_path(MH_FILE_CONFIG))).toString();
+    return QUrl::fromLocalFile(ModelHandler::configFilePath()).toString();
 #else
     return QString();
 #endif
@@ -559,7 +557,7 @@ bool Assistant::writeConfig(const QString &json)
         return false;
     }
 
-    const QString path = QString::fromUtf8(mh_path(MH_FILE_CONFIG));
+    const QString path = ModelHandler::configFilePath();
     if (path.isEmpty())
         return false;
 
