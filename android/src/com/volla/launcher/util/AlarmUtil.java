@@ -57,14 +57,13 @@ public class AlarmUtil {
     }
 
 
-    private static long nextTrigger(int hour, int minutes) {
+    private static long nextTrigger(int hour, int minutes, int day) {
         Calendar c = Calendar.getInstance();
-        c.set(Calendar.HOUR_OF_DAY, hour);
-        c.set(Calendar.MINUTE, minutes);
-        c.set(Calendar.SECOND, 0);
-        c.set(Calendar.MILLISECOND, 0);
+        c.set(Calendar.HOUR_OF_DAY, hour); c.set(Calendar.MINUTE, minutes);
+        c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0);
+        if (day > 0) c.add(Calendar.DAY_OF_MONTH, day);
         if (c.getTimeInMillis() <= System.currentTimeMillis())
-            c.add(Calendar.DAY_OF_MONTH, 1);
+            c.add(Calendar.DAY_OF_MONTH, day >= 0 ? 7 : 1);
         return c.getTimeInMillis();
     }
 
@@ -72,12 +71,17 @@ public class AlarmUtil {
         return alarm.optInt("hour") == hour && alarm.optInt("minutes") == minutes;
     }
 
-    private static JSONObject findUpcoming(Context context, int hour, int minutes) {
+    private static final long ONE_OFF_LIMIT = 24L * 3600 * 1000;
+    private static final long WEEK = 7L * 24 * 3600 * 1000;
+
+    private static JSONObject findUpcoming(Context context, int hour, int minutes, boolean repeating, int weekday) {
         long now = System.currentTimeMillis();
         JSONArray stored = loadAlarms(context);
         for (int i = 0; i < stored.length(); i++) {
             JSONObject a = stored.optJSONObject(i);
-            if (a != null && a.optLong("time") > now && sameTime(a, hour, minutes))
+            if (a == null || !sameTime(a, hour, minutes) || a.optBoolean("repeating") != repeating)
+                continue;
+            if (repeating ? a.optInt("weekday") == weekday : a.optLong("time") > now)
                 return a;
         }
         return null;
@@ -85,14 +89,24 @@ public class AlarmUtil {
 
     // ------------------------------------------------------------ actions
 
-    static void setAlarm(Activity activity, int hour, int minutes) {
+    static void setAlarm(Activity activity, int hour, int minutes, int day) {
         if (hour < 0 || hour > 23 || minutes < 0 || minutes > 59) {
             Log.w(TAG, "Invalid alarm time " + hour + ":" + minutes);
             return;
         }
 
-        if (findUpcoming(activity, hour, minutes) != null) {
-            Log.i(TAG, "SI alarm at " + hour + ":" + minutes + " already set");
+        long trigger = nextTrigger(hour, minutes, day);
+        boolean repeating = trigger - System.currentTimeMillis() > ONE_OFF_LIMIT;
+        int weekday = 0;
+        if (repeating) {
+            Calendar c = Calendar.getInstance();
+            c.setTimeInMillis(trigger);
+            weekday = c.get(Calendar.DAY_OF_WEEK);
+        }
+
+        if (findUpcoming(activity, hour, minutes, repeating, weekday) != null) {
+            Log.i(TAG, "SI alarm at " + hour + ":" + minutes
+                    + (repeating ? " every weekday " + weekday : "") + " already set");
             return;
         }
 
@@ -100,6 +114,11 @@ public class AlarmUtil {
         intent.putExtra(AlarmClock.EXTRA_HOUR, hour);
         intent.putExtra(AlarmClock.EXTRA_MINUTES, minutes);
         intent.putExtra(AlarmClock.EXTRA_SKIP_UI, true);
+        if (repeating) {
+            ArrayList<Integer> days = new ArrayList<>();
+            days.add(weekday);
+            intent.putIntegerArrayListExtra(AlarmClock.EXTRA_DAYS, days);
+        }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             activity.startActivity(intent);
@@ -107,17 +126,21 @@ public class AlarmUtil {
             Log.e(TAG, "No clock app handles SET_ALARM", e);
             return;
         }
+
         String id = String.valueOf(System.currentTimeMillis());
         try {
             JSONObject alarm = new JSONObject();
             alarm.put("id", id);
             alarm.put("hour", hour);
             alarm.put("minutes", minutes);
-            alarm.put("time", nextTrigger(hour, minutes));
+            alarm.put("time", trigger);
+            alarm.put("repeating", repeating);
+            alarm.put("weekday", weekday);
             JSONArray alarms = loadAlarms(activity);
             alarms.put(alarm);
             saveAlarms(activity, alarms);
-            Log.i(TAG, "Set alarm " + id + " at " + hour + ":" + minutes);
+            Log.i(TAG, "Set alarm " + id + " at " + hour + ":" + minutes
+                    + (repeating ? " every weekday " + weekday : ""));
         } catch (JSONException e) {
             Log.e(TAG, "Could not store alarm " + id, e);
         }
@@ -152,14 +175,35 @@ public class AlarmUtil {
         Log.i(TAG, "Next system alarm: " + (nextSystemAlarm == Long.MAX_VALUE ? "none" : String.valueOf(nextSystemAlarm)));
         JSONArray stored = loadAlarms(activity);
         JSONArray kept = new JSONArray();
+        boolean changed = false;
         List<Map<String, Object>> alarms = new ArrayList<>();
         for (int i = 0; i < stored.length(); i++) {
             JSONObject a = stored.optJSONObject(i);
-            if (a == null || a.optLong("time") <= now)
+            if (a == null) {
+                changed = true;
                 continue;
+            }
+            long time = a.optLong("time");
+            boolean repeating = a.optBoolean("repeating");
+            if (repeating && time <= now) {
+                // A weekly alarm stays set after it rang: move it to its next ring.
+                while (time <= now)
+                    time += WEEK;
+                try {
+                    a.put("time", time);
+                    changed = true;
+                } catch (JSONException e) {
+                    Log.w(TAG, "Could not update weekly alarm " + a.optString("id"), e);
+                }
+            }
+            if (time <= now) {
+                changed = true;
+                continue;
+            }
 
-            if (a.optLong("time") + 60000 <= nextSystemAlarm) {
+            if (time + 60000 <= nextSystemAlarm) {
                 Log.i(TAG, "SI alarm at " + a.optInt("hour") + ":" + a.optInt("minutes") + " was turned off in the clock app");
+                changed = true;
                 continue;
             }
             kept.put(a);
@@ -167,10 +211,12 @@ public class AlarmUtil {
             entry.put("id", a.optString("id"));
             entry.put("hour", a.optInt("hour"));
             entry.put("minutes", a.optInt("minutes"));
-            entry.put("time", (double) a.optLong("time"));
+            entry.put("time", (double) time);
+            entry.put("repeating", repeating);
+            entry.put("weekday", a.optInt("weekday"));
             alarms.add(entry);
         }
-        if (kept.length() != stored.length())
+        if (changed)
             saveAlarms(activity, kept);
         Collections.sort(alarms, new Comparator<Map<String, Object>>() {
             public int compare(Map<String, Object> x, Map<String, Object> y) {
@@ -236,8 +282,10 @@ public class AlarmUtil {
     static {
         SystemDispatcher.addListener(new SystemDispatcher.Listener() {
             public void onDispatched(String type, Map message) {
-                if (type.equals(SET_ALARM))
-                    setAlarm(QtNative.activity(), intValue(message, "hour"), intValue(message, "minutes"));
+                if (type.equals(SET_ALARM)){
+                    int day = message != null && message.containsKey("day") ? intValue(message, "day") : -1;
+                    setAlarm(QtNative.activity(), intValue(message, "hour"), intValue(message, "minutes"), day);
+                } 
                 else if (type.equals(SET_TIMER))
                     setTimer(QtNative.activity(), intValue(message, "hour"), intValue(message, "minutes"));
                 else if (type.equals(GET_SI_ALARMS))
