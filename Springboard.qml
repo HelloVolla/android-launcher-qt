@@ -21,7 +21,6 @@ LauncherPage {
     property var textInputArea
     property var selectedObj
     property var headline
-    property var si
 
     property var eventGlossar: [qsTr("Sunday"), qsTr("Monday"), qsTr("Tuesday"), qsTr("Wednesday"), qsTr("Thursday"), qsTr("Friday"),
                                 qsTr("Saturday"), qsTr("tomorrow")]
@@ -29,22 +28,9 @@ LauncherPage {
     property var plugins: new Array
     property var appButtons: new Array
 
-    property string clockApp: "org.fossify.clock"
-
-
-    property bool isCurrentPage: mainView.currentIndex === mainView.swipeIndex.Springboard
     property bool defaultSuggestions: false
     property bool dotShortcut: true
     property bool roundedShortcutMenu: true
-
-    onIsCurrentPageChanged: {
-        if (isCurrentPage){
-            if (si) si.activate()
-        }else if (si && typeof si.deactivate === "function"){
-            si.deactivate()
-        }
-    }
-
 
     onTextInputChanged: {
         console.log("Springboard | text input changed")
@@ -124,21 +110,13 @@ LauncherPage {
         springBoard.headline.color = mainView.fontColor
     }
 
-
     function addPlugin(pluginSource, pluginId) {
         console.debug("Springboard | Plugin " + pluginId + " source length: " + pluginSource.length)
-
+        //console.debug("Springboard | Plugin " + pluginId + " source: " + pluginSource)
         try {
             var qmlObject = Qt.createQmlObject(pluginSource, springBoard, pluginId)
             console.debug("Springboard | Plugin " + qmlObject.metadata.id + " created")
             springBoard.plugins.push(qmlObject)
-            if(qmlObject.metadata.id === "volla_supportive_intelligence") {
-                springBoard.si = qmlObject
-                if (springBoard.isCurrentPage)
-                    qmlObject.activate()
-            }
-            if(typeof qmlObject.init === "function")
-                qmlObject.init()
         } catch (error) {
             console.debug("Springboard | Error loading QML : ")
             for (var i = 0; i < error.qmlErrors.length; i++) {
@@ -148,16 +126,11 @@ LauncherPage {
                 console.debug("Springboard | message: " + error.qmlErrors[i].message)
             }
         }
-
     }
 
     function removePlugin(pluginId) {
-        console.debug("Springboard | Will remove plugin " + pluginId)
+        console.debug("Springboard | Will remove pluding " + pluginId)
         springBoard.plugins = springBoard.plugins.filter(el => el.metadata.id !== pluginId)
-        if (si && si.metadata.id === pluginId) {
-            si.reset()
-            si = undefined
-        }
     }
 
     ListView {
@@ -258,7 +231,6 @@ LauncherPage {
                     onClicked: {
                         textArea.text = ""
                         textArea.focus = false
-                        if (si) si.reset()
                     }
                 }
             }
@@ -276,67 +248,6 @@ LauncherPage {
 
             property int indexOfFirstSuggestion: -1
             property int indexOfFirstFunction: -1
-
-            // Every item from a plugin or the assistant belongs to one of these.
-            readonly property var category: ({
-                "Function": "function",            
-                "LiveContent": "liveContent",      
-                "Autocompletion": "autocompletion" 
-            })
-
-            function insertItems(items) {
-                var byCategory = function (cat) {
-                    return items.filter(function (item) { return item.category === cat })
-                }
-                var functions = byCategory(category.Function)
-                var liveContent = byCategory(category.LiveContent)
-                var autocompletions = byCategory(category.Autocompletion)
-
-                items.forEach(function (item) {
-                    var i = indexOfItem(item)
-                    if (i >= 0)
-                        removeAt(i, undefined)
-                })
-
-                indexOfFirstSuggestion = indexOfFirstSuggestion + functions.length + liveContent.length
-                indexOfFirstFunction = indexOfFirstFunction + liveContent.length
-                for (var i = 0; i < liveContent.length; i++)
-                    insert(i, row(liveContent[i]))
-                for (i = 0; i < functions.length; i++)
-                    insert(liveContent.length + i, row(functions[i]))
-                for (i = 0; i < autocompletions.length; i++)
-                    append(row(autocompletions[i]))
-            }
-
-            // Rows only carry the roles the worker script uses. Extra roles added here
-            // make the worker's copy of the model crash Qt when it removes the row.
-            function row(item) {
-                return {"text": item.text, "action": item.action, "actionObj": item.actionObj}
-            }
-
-            function indexOfItem(item) {
-                for (var i = 0; i < count; i++) {
-                    if (get(i).text === item.text && get(i).action === item.action)
-                        return i
-                }
-                return -1
-            }
-
-            function removeAt(i, itemCategory) {
-                if (i < indexOfFirstSuggestion)
-                    indexOfFirstSuggestion--
-                if (itemCategory === category.LiveContent)
-                    indexOfFirstFunction--
-                remove(i)
-            }
-
-            function removeItems(items) {
-                items.forEach(function (item) {
-                    var i = indexOfItem(item)
-                    if (i >= 0)
-                        removeAt(i, item.category)
-                })
-            }
 
             function checkContacts(contact) {
                 var fullName = contact["name"].replace(/\s/g, "_")
@@ -535,47 +446,6 @@ LauncherPage {
                         util.makeCall({"number": phoneNumber, "intent": "call"})
                         textInputArea.text = ""
                         break
-                    case mainView.actionType.ShowDialer:
-                        AN.SystemDispatcher.dispatch("volla.launcher.dialerAction", {"app": mainView.phoneApp, "action": "dial"})
-                        textInputArea.text = ""
-                        console.log("Springboard | Dialer is opened")
-                        break
-                    case mainView.actionType.OpenClock:
-                        AN.SystemDispatcher.dispatch("volla.launcher.runAppAction", {"appId": springBoard.clockApp})
-                        textInputArea.text = ""
-                        console.log("Springboard | Clock is opened")
-                        break
-                    case mainView.actionType.SetAlarm:
-                        console.log("Springboard | Set alarm " + actionObj.hour + ":" + actionObj.minutes)
-                        AN.SystemDispatcher.dispatch("volla.launcher.setAlarmAction", actionObj)
-                        textInputArea.text = ""
-                        break  
-                    case mainView.actionType.SetTimer:
-                        console.log("Springboard | Set timer " + actionObj.hour + ":" + actionObj.minutes)
-                        AN.SystemDispatcher.dispatch("volla.launcher.setTimerAction", actionObj)
-                        textInputArea.text = ""
-                        break
-                    case mainView.actionType.DismissAlarm:
-                        if (actionObj === undefined || actionObj.hour === undefined) {
-                            console.warn("Springboard | Dismiss alarm without an alarm time")
-                            break
-                        }
-                        console.log("Springboard | Dismiss alarms at " + actionObj.hour + ":" + actionObj.minutes)
-                        AN.SystemDispatcher.dispatch("volla.launcher.dismissAlarmAction", actionObj)
-                        textInputArea.text = ""
-                        break
-                    case mainView.actionType.CallContact:
-                        if(actionObj !== undefined){
-                            selectedObj = actionObj
-                        }
-                        phoneNumber = phoneNumberForContact()
-                        
-                        if(phoneNumber !== -1){
-                           console.log("Springboard | Will call " + phoneNumber)
-                            util.makeCall({"number": phoneNumber, "intent": "call"})
-                            textInputArea.text = ""
-                        }
-                        break
                     case mainView.actionType.MakeCallToMobile:
                         if (selectedObj !== undefined) {
                             phoneNumber = selectedObj["phone.mobile"]
@@ -736,22 +606,18 @@ LauncherPage {
                         Qt.openUrlExternally("sgnl://signal.me/#p/" + phoneNumber)
                         textInputArea.text = ""
                         break
-                    case mainView.actionType.AskAssistant:
                     case mainView.actionType.ExecutePlugin:
                         console.log("Springboard | Will execute plugin " + actionObj.pluginId)
-              
-                        var keepInput = false
                         for (var i = 0; i < springBoard.plugins.length; i++) {
                             if (actionObj.pluginId === springBoard.plugins[i].metadata.id) {
                                 if (selectedObj !== undefined) {
-                                    keepInput = springBoard.plugins[i].executeInput(textInput, actionObj.functionId, selectedObj.entity) === true
+                                    springBoard.plugins[i].executeInput(textInput, actionObj.functionId, selectedObj.entity)
                                 } else {
-                                    keepInput = springBoard.plugins[i].executeInput(textInput, actionObj.functionId) === true
+                                    springBoard.plugins[i].executeInput(textInput, actionObj.functionId)
                                 }
                             }
                         }
-                        if (!keepInput)
-                            textInputArea.text = ""
+                        textInputArea.text = ""
                         break
                     case mainView.actionType.SuggestPluginEntity:
                         console.log("Springboard | Will complete " + textInput.substring(0, textInput.lastIndexOf(" ")) + actionValue)
@@ -813,7 +679,6 @@ LauncherPage {
                 if (textInput.length < 1) {
                     console.debug("Springboard | Will clear property")
                     selectedObj = undefined
-                    if (si) si.reset()
                     listModel.clear()
                 } else {
                     springBoardWorker.sendMessage({
@@ -826,7 +691,9 @@ LauncherPage {
 
             function iteratePlugins(item, length){
                 var counter = 0
-                var items = new Array
+                var pluginFunctions = new Array
+                var autocompletions = new Array
+                var liveContent = new Array
 
                 for (var i = 0; i < length; i++) {
                     console.debug("Springboard | Execute plugin " + springBoard.plugins[i].metadata.id)
@@ -842,44 +709,53 @@ LauncherPage {
                                 }
                                 // plugin provides a function suggestion
                                 if (result[j].functionId !== undefined) {
-                                    items.push({
+                                    pluginFunctions.push({
                                          "text": result[j].label,
                                          "action": mainView.actionType.ExecutePlugin,
                                          "actionObj": {"pluginId": pluginId, "functionId": result[j].functionId},
-                                         "category": listModel.category.Function,
-                                         "source": pluginId,
                                          "isFirstSuggestion": false
                                     })
                                 // plugin provides an autocompletion and entity suggestion
                                 } else if (result[j].object !== undefined) {
-                                    items.push({
+                                    autocompletions.push({
                                         "text": result[j].label,
                                         "action": mainView.actionType.SuggestPluginEntity,
                                         "actionObj": {'pluginId': pluginId, 'entity': result[j].object },
-                                        "category": listModel.category.Autocompletion,
-                                        "source": pluginId,
                                         "isFirstSuggestion": false
                                     })
                                 // plugin provides live content
                                 } else {
-                                    items.push({
+                                    liveContent.push({
                                         "text": result[j].label,
                                         "action": mainView.actionType.LiveContentPlugin,
                                         "actionObj": {"pluginId": pluginId, "link": result[j].link !== undefined ? result[j].link : ""},
-                                        "category": listModel.category.LiveContent,
-                                        "source": pluginId,
                                         "isFirstSuggestion": false
                                     })
                                 }
                             }
                             // group suggestions
                             if (counter++ === length -1) {
-                                listModel.insertItems(items.filter(function (item) {
-                                    return item.category === listModel.category.Autocompletion
-                                            || selectedObj === undefined
-                                            || (selectedObj.pluginId !== undefined && selectedObj.pluginId === item.source)
-                                }))
+                                listModel.indexOfFirstSuggestion = listModel.indexOfFirstSuggestion + pluginFunctions.length + liveContent.length
+                                listModel.indexOfFirstFunction = liveContent.length
                                 console.debug("Springboard | listModel.indexOfFirstSuggestion" + listModel.indexOfFirstSuggestion )
+                                for (i = 0; i < pluginFunctions.length; i++) {
+                                    if (selectedObj === undefined || (selectedObj !== undefined && selectedObj.pluginId !== undefined
+                                                                      && selectedObj.pluginId === pluginFunctions[i].actionObj.pluginId)) {
+                                        console.debug("Springboard | Appending plugin function: " + pluginFunctions[i].actionObj.pluginId)
+                                        listView.model.insert(0, pluginFunctions[i])
+                                    }
+                                }
+                                for (i = 0; i < liveContent.length; i++) {
+                                    if (selectedObj === undefined || (selectedObj !== undefined && selectedObj.pluginId !== undefined
+                                            && selectedObj.pluginId === liveContent[i].actionObj.pluginId)) {
+                                        console.debug("Springboard | Appending plugin live content: " + liveContent[i].actionObj.pluginId)
+                                        listView.model.insert(0, liveContent[i])
+                                    }
+                                }
+                                for (i = 0; i < autocompletions.length; i++) {
+                                    console.debug("Springboard | Appending plugin suggestion: " + autocompletions[i].object)
+                                    listView.model.append(autocompletions[i])
+                                }
                             }
                         } else {
                             console.debug("Springboard | Plugin returned success false")
@@ -1006,9 +882,6 @@ LauncherPage {
                 console.log("Springboard | Number of plugins: " + springBoard.plugins.length)
 
                 listModel.indexOfFirstSuggestion = messageObject['indexOfFirstSuggestion']
-                listModel.indexOfFirstFunction = 0
-                if (si) si.inputProcessed(springBoard.textInput)
-
                 if (plugins.length > 0){
                     listModel.iteratePlugins(0, plugins.length)
                 }
@@ -1553,7 +1426,7 @@ LauncherPage {
 
         Settings {
             id: widgetsSettings
-            property bool clockWgtIsVisible: mainView.isTablet ? truedialer : false
+            property bool clockWgtIsVisible: mainView.isTablet ? true : false
             property bool weatherWgtIsVisible: mainView.isTablet ? true : false
             property bool noteWgtIsVisible: mainView.isTablet ? true : false
             property bool dialerWgtIsVisible: false
@@ -1742,10 +1615,6 @@ LauncherPage {
                     console.log("Springboard | Show camera")
                     AN.SystemDispatcher.dispatch("volla.launcher.camAction", new Object)
                     break
-                case mainView.actionType.OpenClock:
-                    console.log("Springboard | Show clock")
-                    AN.SystemDispatcher.dispatch("volla.launcher.runAppAction", {"appId": springBoard.clockApp})
-                    break  
                 case mainView.actionType.ShowDialer:
                     console.log("Springboard | Show dialer")
                     AN.SystemDispatcher.dispatch("volla.launcher.dialerAction", {"app": mainView.phoneApp, "action": "dial"})
