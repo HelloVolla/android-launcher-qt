@@ -145,7 +145,7 @@ LauncherPage {
         headerPositioning: mainView.backgroundOpacity === 1.0 ? ListView.OverlayHeader : ListView.InlineHeader
 
         onMovementEnded: {
-             if (contentY < -80) {
+             if (contentY < -80 && mainView.useOneHandedOperation) {
                 console.debug("Springboard | Trigger: Pull > 80px (ContentY: " + contentY + ")")
 
                 if (textInputArea) {
@@ -158,7 +158,6 @@ LauncherPage {
                             textInputArea.forceActiveFocus()
                             Qt.inputMethod.show()
                             console.debug("Springboard | Show keyboard")
-
                         }
                     })
                 }
@@ -167,7 +166,7 @@ LauncherPage {
 
         header: Column {
             width: parent.width
-            anchors.top: parent.top
+            //anchors.top: parent.top
             z: 2
 
             Label {

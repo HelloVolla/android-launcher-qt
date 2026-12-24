@@ -534,6 +534,10 @@
         <source>To add a news source, enter the URL of an RSS or Atom feed into the text field on the springboard or share the URL from your browser with the Volla app.</source>
         <translation type="unfinished">Om een nieuwsbron toe te voegen, voer je de URL van een RSS- of Atom-feed in het tekstveld op het startscherm in of deel je de URL vanuit je browser met de Volla-app.</translation>
     </message>
+    <message>
+        <source>Swipe down for text input</source>
+        <translation type="unfinished">Sveip ned for å skrive inn tekst</translation>
+    </message>
 </context>
 <context>
     <name>Springboard</name>
