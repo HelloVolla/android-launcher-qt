@@ -146,7 +146,7 @@ LauncherPage {
         clip: true
 
         onMovementEnded: {
-             if (contentY < -80) {
+             if (mainView.useOneHandedOperation && contentY < -80) {
                 console.debug("Collections | Trigger: Pull > 80px (ContentY: " + contentY + ")")
 
                 if (mainView.useVibration) {

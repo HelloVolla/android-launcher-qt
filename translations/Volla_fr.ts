@@ -8,110 +8,110 @@
         <translation type="obsolete">Paramètres</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="100"/>
-        <location filename="../AppGrid.qml" line="109"/>
+        <location filename="../AppGrid.qml" line="101"/>
+        <location filename="../AppGrid.qml" line="110"/>
         <source>Most used</source>
         <translation type="unfinished">Les plus utilisés</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="147"/>
+        <location filename="../AppGrid.qml" line="148"/>
         <source>Other apps</source>
         <translation type="unfinished">Autres applications</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="106"/>
+        <location filename="../AppGrid.qml" line="107"/>
         <source>apps</source>
         <translation type="unfinished">apps</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="300"/>
+        <location filename="../AppGrid.qml" line="329"/>
         <source>Apps</source>
         <translation type="unfinished">Applications</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="313"/>
+        <location filename="../AppGrid.qml" line="342"/>
         <source>Filter apps</source>
         <translation type="unfinished">Filtrer les applications</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="417"/>
+        <location filename="../AppGrid.qml" line="452"/>
         <source>Add to shortcuts</source>
         <translation type="unfinished">ajouter au raccourci</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="435"/>
-        <location filename="../AppGrid.qml" line="439"/>
-        <location filename="../AppGrid.qml" line="440"/>
+        <location filename="../AppGrid.qml" line="470"/>
+        <location filename="../AppGrid.qml" line="474"/>
+        <location filename="../AppGrid.qml" line="475"/>
         <source>Open</source>
         <translation type="unfinished">ouvrir</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="451"/>
+        <location filename="../AppGrid.qml" line="486"/>
         <source>Open App</source>
         <translation type="unfinished">Ouvrir l&apos;application</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="451"/>
+        <location filename="../AppGrid.qml" line="486"/>
         <source>Open Shortcut</source>
         <translation type="unfinished">Ouvrir le raccourci</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="486"/>
+        <location filename="../AppGrid.qml" line="521"/>
         <source>Remove App</source>
         <translation type="unfinished">Supprimer l&apos;application</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="505"/>
+        <location filename="../AppGrid.qml" line="540"/>
         <source>Remove Bookmark</source>
         <translation type="unfinished">Supprimer un signet</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="530"/>
+        <location filename="../AppGrid.qml" line="565"/>
         <source>Add to new group</source>
         <translation type="unfinished">Ajouter à un nouveau groupe</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="552"/>
+        <location filename="../AppGrid.qml" line="587"/>
         <source>Remove from group</source>
         <translation type="unfinished">Supprimer du groupe</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="573"/>
+        <location filename="../AppGrid.qml" line="608"/>
         <source>Use custom groups</source>
         <translation type="unfinished">Utiliser des groupes personnalisés</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="651"/>
+        <location filename="../AppGrid.qml" line="686"/>
         <source>Remove group</source>
         <translation type="unfinished">Supprimer le groupe</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="671"/>
+        <location filename="../AppGrid.qml" line="706"/>
         <source>Edit groupname</source>
         <translation type="unfinished">Modifier le nom du groupe</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="732"/>
+        <location filename="../AppGrid.qml" line="767"/>
         <source>Group name</source>
         <translation type="unfinished">Nom du groupe</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="748"/>
+        <location filename="../AppGrid.qml" line="783"/>
         <source>Enter a group name</source>
         <translation type="unfinished">Entrez un nom de groupe</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="768"/>
+        <location filename="../AppGrid.qml" line="803"/>
         <source>Cancel</source>
         <translation type="unfinished">Annuler</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="793"/>
+        <location filename="../AppGrid.qml" line="828"/>
         <source>Ok</source>
         <translation type="unfinished">Ok</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="817"/>
+        <location filename="../AppGrid.qml" line="852"/>
         <source>Group name must have at least one character.</source>
         <translation type="unfinished">Le nom du groupe doit comporter au moins un caractère.</translation>
     </message>
@@ -120,12 +120,12 @@
         <translation type="obsolete">Supprimer le raccourci</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="914"/>
+        <location filename="../AppGrid.qml" line="949"/>
         <source>New pinned shortcut</source>
         <translation type="unfinished">Nouveau raccourci épinglé</translation>
     </message>
     <message>
-        <location filename="../AppGrid.qml" line="921"/>
+        <location filename="../AppGrid.qml" line="956"/>
         <source>Pinned shortcut already exists</source>
         <translation type="unfinished">Le raccourci épinglé existe déjà</translation>
     </message>
@@ -194,7 +194,7 @@
     <name>Collections</name>
     <message>
         <location filename="../Collections.qml" line="59"/>
-        <location filename="../Collections.qml" line="157"/>
+        <location filename="../Collections.qml" line="177"/>
         <source>People</source>
         <translation type="unfinished">Contacts</translation>
     </message>
@@ -234,73 +234,73 @@
         <translation type="unfinished">Trouvez la note ...</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="178"/>
+        <location filename="../Collections.qml" line="198"/>
         <source>Filter collections</source>
         <translation type="unfinished">Filtrer les collections</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="479"/>
+        <location filename="../Collections.qml" line="499"/>
         <source>Call</source>
         <translation type="unfinished">Appeler</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="487"/>
+        <location filename="../Collections.qml" line="507"/>
         <source>Send Message</source>
         <translation type="unfinished">Envoyer un message</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="495"/>
+        <location filename="../Collections.qml" line="515"/>
         <source>Send Email</source>
         <translation type="unfinished">Envoyer un e-mail</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="503"/>
+        <location filename="../Collections.qml" line="523"/>
         <source>Open Contact</source>
         <translation type="unfinished">ouvert contact</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="510"/>
+        <location filename="../Collections.qml" line="530"/>
         <source>Open in Signal</source>
         <translation type="unfinished">Ouvrir en signal</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="675"/>
+        <location filename="../Collections.qml" line="695"/>
         <source>Private</source>
         <translation type="unfinished">Privé</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="727"/>
+        <location filename="../Collections.qml" line="747"/>
         <source>New message</source>
         <translation type="unfinished">Nouveau message</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="735"/>
+        <location filename="../Collections.qml" line="755"/>
         <source>New calls</source>
         <translation type="unfinished">Appels manqués</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="735"/>
+        <location filename="../Collections.qml" line="755"/>
         <source>New call</source>
         <translation type="unfinished">Appel manqué</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="909"/>
-        <location filename="../Collections.qml" line="914"/>
+        <location filename="../Collections.qml" line="929"/>
+        <location filename="../Collections.qml" line="934"/>
         <source>You</source>
         <translation type="unfinished">Toi</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="1018"/>
+        <location filename="../Collections.qml" line="1038"/>
         <source>Could not load RSS feed: </source>
         <translation type="unfinished">Impossible de charger le flux rss</translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="1046"/>
+        <location filename="../Collections.qml" line="1066"/>
         <source>Invalid RSS feed: </source>
         <translation type="unfinished">Flux RSS invalide: </translation>
     </message>
     <message>
-        <location filename="../Collections.qml" line="1066"/>
+        <location filename="../Collections.qml" line="1086"/>
         <source>Missing RSS item: </source>
         <translation type="unfinished">Message RSS manquant: </translation>
     </message>
@@ -361,17 +361,17 @@
 <context>
     <name>Feed</name>
     <message>
-        <location filename="../Feed.qml" line="133"/>
+        <location filename="../Feed.qml" line="135"/>
         <source>Feed</source>
         <translation type="unfinished">Flux</translation>
     </message>
     <message>
-        <location filename="../Feed.qml" line="169"/>
+        <location filename="../Feed.qml" line="171"/>
         <source>Filter news ...</source>
         <translation type="unfinished">Filtrer les nouvelles</translation>
     </message>
     <message>
-        <location filename="../Feed.qml" line="459"/>
+        <location filename="../Feed.qml" line="470"/>
         <source>Not yet supported</source>
         <translation type="unfinished">Pas encore supporté</translation>
     </message>
@@ -498,7 +498,7 @@
     </message>
     <message>
         <location filename="../Settings.qml" line="650"/>
-        <location filename="../Settings.qml" line="2074"/>
+        <location filename="../Settings.qml" line="2089"/>
         <source>Ok</source>
         <translation type="unfinished">Ok</translation>
     </message>
@@ -571,71 +571,76 @@
     </message>
     <message>
         <location filename="../Settings.qml" line="1346"/>
+        <source>Swipe down for text input</source>
+        <translation type="unfinished">Faites glisser vers le bas pour saisir du texte</translation>
+    </message>
+    <message>
+        <location filename="../Settings.qml" line="1356"/>
         <source>Keep the wallpaper unchanged</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1500"/>
+        <location filename="../Settings.qml" line="1515"/>
         <source>Accent Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1535"/>
+        <location filename="../Settings.qml" line="1550"/>
         <source>Weather</source>
         <translation type="unfinished">Météo</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1536"/>
+        <location filename="../Settings.qml" line="1551"/>
         <source>Clock</source>
         <translation type="unfinished">Horloge</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1537"/>
+        <location filename="../Settings.qml" line="1552"/>
         <source>Note</source>
         <translation type="unfinished">Remarque</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1538"/>
+        <location filename="../Settings.qml" line="1553"/>
         <source>Dialer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1552"/>
+        <location filename="../Settings.qml" line="1567"/>
         <source>Widgets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1656"/>
+        <location filename="../Settings.qml" line="1671"/>
         <source>Springboard Skills</source>
         <translation type="unfinished">Compétences tremplin</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1706"/>
+        <location filename="../Settings.qml" line="1721"/>
         <source>Couldn&apos;t load available plugins</source>
         <translation type="unfinished">Impossible de charger les plugins disponibles.</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1964"/>
+        <location filename="../Settings.qml" line="1979"/>
         <source>Reset launcher</source>
         <translation type="unfinished">Réinitialisation du lanceur</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1999"/>
+        <location filename="../Settings.qml" line="2014"/>
         <source>Restart app</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="2098"/>
+        <location filename="../Settings.qml" line="2113"/>
         <source>Choose Accent Color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="2158"/>
+        <location filename="../Settings.qml" line="2173"/>
         <source>Reset to Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="2169"/>
+        <location filename="../Settings.qml" line="2184"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -659,7 +664,7 @@
     <message>
         <location filename="../Settings.qml" line="759"/>
         <source>To add a news source, enter the URL of an RSS or Atom feed into the text field on the springboard or share the URL from your browser with the Volla app.</source>
-        <translation type="unfinished">Pour ajouter une source d'actualités, saisissez l'URL d'un flux RSS ou Atom dans le champ de texte de la page d'accueil ou partagez l'URL depuis votre navigateur avec l'application Volla.</translation>
+        <translation type="unfinished">Pour ajouter une source d&apos;actualités, saisissez l&apos;URL d&apos;un flux RSS ou Atom dans le champ de texte de la page d&apos;accueil ou partagez l&apos;URL depuis votre navigateur avec l&apos;application Volla.</translation>
     </message>
     <message>
         <location filename="../Settings.qml" line="1246"/>
@@ -676,22 +681,22 @@
         <translation type="unfinished">Utilisez des catégories d&apos;applications</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1839"/>
+        <location filename="../Settings.qml" line="1854"/>
         <source>Reset options</source>
         <translation type="unfinished">Réinitialisation des options</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1859"/>
+        <location filename="../Settings.qml" line="1874"/>
         <source>Reset news feeds</source>
         <translation type="unfinished">Réinitialiser les flux d&apos;actualités</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1894"/>
+        <location filename="../Settings.qml" line="1909"/>
         <source>Reset shorcuts</source>
         <translation type="unfinished">Réinitialiser les raccourcis</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1929"/>
+        <location filename="../Settings.qml" line="1944"/>
         <source>Reload contacts</source>
         <translation type="unfinished">Reload contacts</translation>
     </message>
@@ -739,7 +744,7 @@
         <translation type="unfinished">utiliser des menus haptiques</translation>
     </message>
     <message>
-        <location filename="../Settings.qml" line="1444"/>
+        <location filename="../Settings.qml" line="1459"/>
         <source>Background blur</source>
         <translation type="unfinished">Flou d&apos;arrière-plan</translation>
     </message>
@@ -787,54 +792,54 @@
         <translation type="unfinished">demain</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="172"/>
+        <location filename="../Springboard.qml" line="176"/>
         <source>Springboard</source>
         <translation type="unfinished">Accès rapide</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="209"/>
+        <location filename="../Springboard.qml" line="213"/>
         <source>Type anything</source>
         <translation type="unfinished">Écris quelque chose</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="287"/>
+        <location filename="../Springboard.qml" line="291"/>
         <source>Sorry. I couldn&apos;t find a phone number for this contact</source>
         <translation type="unfinished">Désolé, je n&apos;ai pas trouvé de numéros de téléphone pour ce contact</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="290"/>
-        <location filename="../Springboard.qml" line="312"/>
+        <location filename="../Springboard.qml" line="294"/>
+        <location filename="../Springboard.qml" line="316"/>
         <source>Sorry. I couldn&apos;t identify the contact</source>
         <translation type="unfinished">Désolé, je n&apos;ai pas trouvé le contact</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="589"/>
+        <location filename="../Springboard.qml" line="593"/>
         <source>New note saved</source>
         <translation type="unfinished">Nouvelle note enregistrée</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="599"/>
+        <location filename="../Springboard.qml" line="603"/>
         <source>New contact saved</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="635"/>
-        <location filename="../Springboard.qml" line="655"/>
+        <location filename="../Springboard.qml" line="642"/>
+        <location filename="../Springboard.qml" line="662"/>
         <source>An error occured</source>
         <translation type="unfinished">Une erreur s&apos;est produite</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="657"/>
+        <location filename="../Springboard.qml" line="664"/>
         <source>Please reset contacts and try again.</source>
         <translation type="unfinished">Veuillez réinitialiser les contacts et réessayer.</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="670"/>
+        <location filename="../Springboard.qml" line="677"/>
         <source>Speed dial</source>
         <translation type="unfinished">Numérotation rapide</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="875"/>
+        <location filename="../Springboard.qml" line="882"/>
         <source>There was no outgoing call in the last days.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -843,22 +848,22 @@
         <translation type="obsolete">Il n&apos;y a pas eu d&apos;appel sortant ces derniers jours.</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="1015"/>
+        <location filename="../Springboard.qml" line="1022"/>
         <source>weather</source>
         <translation type="unfinished">Météo</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="1022"/>
+        <location filename="../Springboard.qml" line="1029"/>
         <source>Set location</source>
         <translation type="unfinished">Définir l&apos;emplacement</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="1041"/>
+        <location filename="../Springboard.qml" line="1048"/>
         <source>Enter any location</source>
         <translation type="unfinished">Entrez un lieu</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="1769"/>
+        <location filename="../Springboard.qml" line="1807"/>
         <source>x</source>
         <translation type="unfinished"></translation>
     </message>
@@ -867,7 +872,7 @@
         <translation type="obsolete">Malheureusement, le contact n&apos;a pas de numéro de téléphone portable</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="518"/>
+        <location filename="../Springboard.qml" line="522"/>
         <source>Sorry. Contact has no email address</source>
         <translation type="unfinished">Malheureusement, le contact n&apos;a pas d&apos;adresse électronique</translation>
     </message>
@@ -932,20 +937,20 @@
         <translation type="obsolete">Nouvelles récentes</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="457"/>
-        <location filename="../Springboard.qml" line="466"/>
-        <location filename="../Springboard.qml" line="475"/>
-        <location filename="../Springboard.qml" line="484"/>
-        <location filename="../Springboard.qml" line="496"/>
-        <location filename="../Springboard.qml" line="525"/>
-        <location filename="../Springboard.qml" line="532"/>
-        <location filename="../Springboard.qml" line="539"/>
-        <location filename="../Springboard.qml" line="675"/>
+        <location filename="../Springboard.qml" line="461"/>
+        <location filename="../Springboard.qml" line="470"/>
+        <location filename="../Springboard.qml" line="479"/>
+        <location filename="../Springboard.qml" line="488"/>
+        <location filename="../Springboard.qml" line="500"/>
+        <location filename="../Springboard.qml" line="529"/>
+        <location filename="../Springboard.qml" line="536"/>
+        <location filename="../Springboard.qml" line="543"/>
+        <location filename="../Springboard.qml" line="682"/>
         <source>Sorry, no contact was selected</source>
         <translation type="unfinished">Désolé, aucun contact n&apos;a été sélectionné</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="501"/>
+        <location filename="../Springboard.qml" line="505"/>
         <source>Sorry, the mobile phone number is unknown</source>
         <translation type="unfinished">Désolé, le numéro de téléphone portable est inconnu</translation>
     </message>
@@ -954,7 +959,7 @@
         <translation type="obsolete">votre note a été enregistrée avec succès</translation>
     </message>
     <message>
-        <location filename="../Springboard.qml" line="1634"/>
+        <location filename="../Springboard.qml" line="1639"/>
         <source>My event</source>
         <translation type="unfinished">Mon événement</translation>
     </message>
@@ -1103,7 +1108,7 @@
     </message>
     <message>
         <location filename="../main.qml" line="200"/>
-        <location filename="../main.qml" line="411"/>
+        <location filename="../main.qml" line="412"/>
         <source>Show Notes</source>
         <translation type="unfinished">Montrer les notes</translation>
     </message>
@@ -1124,9 +1129,9 @@
     </message>
     <message>
         <location filename="../main.qml" line="201"/>
-        <location filename="../main.qml" line="415"/>
-        <location filename="../main.qml" line="883"/>
-        <location filename="../main.qml" line="915"/>
+        <location filename="../main.qml" line="416"/>
+        <location filename="../main.qml" line="886"/>
+        <location filename="../main.qml" line="918"/>
         <source>Redial</source>
         <translation type="unfinished">Recomposer le numéro</translation>
     </message>
@@ -1166,134 +1171,134 @@
         <translation type="unfinished">message non délivré</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="370"/>
-        <location filename="../main.qml" line="372"/>
+        <location filename="../main.qml" line="371"/>
+        <location filename="../main.qml" line="373"/>
         <source>Files</source>
         <translation type="unfinished">Fichiers</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="371"/>
-        <location filename="../main.qml" line="373"/>
+        <location filename="../main.qml" line="372"/>
+        <location filename="../main.qml" line="374"/>
         <source>Messages</source>
         <translation type="unfinished">Messages</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="374"/>
+        <location filename="../main.qml" line="375"/>
         <source>Music</source>
         <translation type="unfinished">Musique</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="375"/>
+        <location filename="../main.qml" line="376"/>
         <source>Bancontact</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="376"/>
+        <location filename="../main.qml" line="377"/>
         <source>De Trein</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="377"/>
+        <location filename="../main.qml" line="378"/>
         <source>Mynexuzhealth</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="378"/>
+        <location filename="../main.qml" line="379"/>
         <source>Bonsai</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="379"/>
+        <location filename="../main.qml" line="380"/>
         <source>MijnOnlineAgenda</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="380"/>
+        <location filename="../main.qml" line="381"/>
         <source>Facebook</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="381"/>
+        <location filename="../main.qml" line="382"/>
         <source>Browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="382"/>
         <location filename="../main.qml" line="383"/>
         <location filename="../main.qml" line="384"/>
         <location filename="../main.qml" line="385"/>
         <location filename="../main.qml" line="386"/>
+        <location filename="../main.qml" line="387"/>
         <source>Mail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="387"/>
+        <location filename="../main.qml" line="388"/>
         <source>Sync</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="388"/>
+        <location filename="../main.qml" line="389"/>
         <source>VPN</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="389"/>
+        <location filename="../main.qml" line="390"/>
         <source>Store</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="390"/>
+        <location filename="../main.qml" line="391"/>
         <source>A-Droid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="391"/>
+        <location filename="../main.qml" line="392"/>
         <source>Maps</source>
         <translation type="unfinished">Cartes</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="392"/>
+        <location filename="../main.qml" line="393"/>
         <source>Settings</source>
         <translation type="unfinished">Paramètres</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="393"/>
+        <location filename="../main.qml" line="394"/>
         <source>Radio</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../main.qml" line="394"/>
+        <location filename="../main.qml" line="395"/>
         <source>Weather</source>
         <translation type="unfinished">Météo</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="406"/>
+        <location filename="../main.qml" line="407"/>
         <source>Show Dialer</source>
         <translation type="unfinished">Composer numéro</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="407"/>
+        <location filename="../main.qml" line="408"/>
         <source>Camera</source>
         <translation type="unfinished">caméra</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="409"/>
+        <location filename="../main.qml" line="410"/>
         <source>Agenda</source>
         <translation type="unfinished">Agenda</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="1052"/>
-        <location filename="../main.qml" line="1057"/>
+        <location filename="../main.qml" line="1058"/>
+        <location filename="../main.qml" line="1063"/>
         <source>Reset successful</source>
         <translation type="unfinished">Réinitialisation réussie</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="1103"/>
+        <location filename="../main.qml" line="1109"/>
         <source>Couldn&apos;t load plugin</source>
         <translation type="unfinished">Impossible de charger le plugin</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="408"/>
+        <location filename="../main.qml" line="409"/>
         <source>Gallery</source>
         <translation type="unfinished">Galerie</translation>
     </message>
@@ -1302,79 +1307,79 @@
         <translation type="obsolete">notes</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="410"/>
+        <location filename="../main.qml" line="411"/>
         <source>Create Event</source>
         <translation type="unfinished">Créer un événement</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="414"/>
+        <location filename="../main.qml" line="415"/>
         <source>Recent People</source>
         <translation type="unfinished">Contacts récents</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="413"/>
+        <location filename="../main.qml" line="414"/>
         <source>Recent Threads</source>
         <translation type="unfinished">fils récents</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="412"/>
+        <location filename="../main.qml" line="413"/>
         <source>Recent News</source>
         <translation type="unfinished">nouvelles récentes</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="651"/>
+        <location filename="../main.qml" line="652"/>
         <source>Just now</source>
         <translation type="unfinished">Maintenant</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="653"/>
+        <location filename="../main.qml" line="654"/>
         <source>minutes ago</source>
         <translation type="unfinished">Il y a quelques minutes</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="656"/>
-        <location filename="../main.qml" line="658"/>
+        <location filename="../main.qml" line="657"/>
+        <location filename="../main.qml" line="659"/>
         <source>Today</source>
         <translation type="unfinished">Aujourd&apos;hui</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="662"/>
-        <location filename="../main.qml" line="664"/>
+        <location filename="../main.qml" line="663"/>
+        <location filename="../main.qml" line="665"/>
         <source>Yesterday</source>
         <translation type="unfinished">Hier</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="710"/>
+        <location filename="../main.qml" line="711"/>
         <source>New Subscrption</source>
         <translation type="unfinished">nouvel abonnement</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="712"/>
+        <location filename="../main.qml" line="713"/>
         <source>You have already subscribed the feed</source>
         <translation type="unfinished">Vous êtes déjà abonné à ce flux</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="735"/>
+        <location filename="../main.qml" line="736"/>
         <source>Invalid news ID</source>
         <translation type="unfinished">ID des nouvelles invalide</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="766"/>
+        <location filename="../main.qml" line="767"/>
         <source>Error because of too much redirects</source>
         <translation type="unfinished">Erreur due à un trop grand nombre de redirections</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="778"/>
+        <location filename="../main.qml" line="779"/>
         <source>Could not load a valid feed</source>
         <translation type="unfinished">Impossible de charger un flux valide</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="906"/>
+        <location filename="../main.qml" line="909"/>
         <source>New shortcut</source>
         <translation type="unfinished">nouveau raccourci</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="908"/>
+        <location filename="../main.qml" line="911"/>
         <source>You have alresdy added the shortcut</source>
         <translation type="unfinished">vous avez déjà ajouté le raccourci</translation>
     </message>
@@ -1384,7 +1389,7 @@
         <translation type="unfinished">Message envoyé</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="795"/>
+        <location filename="../main.qml" line="796"/>
         <source>Invalid RSS feed: </source>
         <translation type="unfinished">Flux RSS invalide</translation>
     </message>
@@ -1393,7 +1398,7 @@
         <translation type="obsolete">Le message a été envoyé</translation>
     </message>
     <message>
-        <location filename="../main.qml" line="1411"/>
+        <location filename="../main.qml" line="1418"/>
         <source>Not yet supported</source>
         <translation type="unfinished">Pas encore supporté</translation>
     </message>
