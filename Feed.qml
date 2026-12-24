@@ -75,6 +75,25 @@ LauncherPage {
         anchors.fill: parent
         headerPositioning: mainView.backgroundOpacity === 1.0 ? ListView.PullBackHeader : ListView.InlineHeader
 
+        onMovementEnded: {
+            if (contentY < -80) {
+                if (mainView.useVibration) {
+                    AN.SystemDispatcher.dispatch("volla.launcher.vibrationAction", {"duration": mainView.vibrationDuration})
+                }
+                if (textInputField) {
+                    Qt.callLater(function() {
+                        if (textInputField.activeFocus) {
+                            textInputField.focus = false
+                            Qt.inputMethod.hide()
+                        } else {
+                            textInputField.forceActiveFocus()
+                            Qt.inputMethod.show()
+                        }
+                    })
+                }
+            }
+        }
+
         header: Rectangle {
             id: header
             width: parent.width
@@ -181,7 +200,10 @@ LauncherPage {
 
                     onActiveFocusChanged: {
                         console.debug("FeedPage | Fextfield's active focus: " + activeFocus)
-                        if (!activeFocus && text.length > 0 && isUpdatingModel) {
+                        mainView.trackSearchFieldFocus(textField, activeFocus)
+                        if (!activeFocus && mainView.dismissingSearchField) {
+                            isUpdatingModel = false
+                        } else if (!activeFocus && text.length > 0 && isUpdatingModel) {
                             isUpdatingModel = false
                             forceActiveFocus()
                         }

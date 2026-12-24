@@ -305,6 +305,9 @@ LauncherPage {
         }
         onMovementEnded: {
             if (mainView.useOneHandedOperation && (searchPullDownTriggered || contentY < originY - 80 || verticalOvershoot < -80)) {
+                if (mainView.useVibration) {
+                    AN.SystemDispatcher.dispatch("volla.launcher.vibrationAction", {"duration": mainView.vibrationDuration})
+                }
                 Qt.callLater(function() {
                     if (textInputField.activeFocus) {
                         textInputField.focus = false
@@ -343,6 +346,8 @@ LauncherPage {
                 color: mainView.fontColor
                 placeholderTextColor: "darkgrey"
                 font.pointSize: mainView.largeFontSize
+
+                onActiveFocusChanged: mainView.trackSearchFieldFocus(headerTextField, activeFocus)
 
                 background: Rectangle {
                     color: "transparent"

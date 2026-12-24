@@ -192,6 +192,25 @@ LauncherPage {
         headerPositioning: mainView.backgroundOpacity === 1.0 ? ListView.PullBackHeader : ListView.InlineHeader
         footerPositioning: ListView.OverlayFooter  // mainView.backgroundOpacity === 1.0 ? ListView.OverlayFooter : ListView.InlineFooter
 
+        onMovementEnded: {
+            if (contentY < -80) {
+                if (mainView.useVibration) {
+                    AN.SystemDispatcher.dispatch("volla.launcher.vibrationAction", {"duration": mainView.vibrationDuration})
+                }
+                if (textInputField) {
+                    Qt.callLater(function() {
+                        if (textInputField.activeFocus) {
+                            textInputField.focus = false
+                            Qt.inputMethod.hide()
+                        } else {
+                            textInputField.forceActiveFocus()
+                            Qt.inputMethod.show()
+                        }
+                    })
+                }
+            }
+        }
+
         header: Column {
             id: header
             width: parent.width
@@ -250,6 +269,7 @@ LauncherPage {
                 color: mainView.fontColor
                 placeholderTextColor: "darkgrey"
                 font.pointSize: mainView.largeFontSize
+                onActiveFocusChanged: mainView.trackSearchFieldFocus(textField, activeFocus)
                 background: Rectangle {
                     color: mainView.backgroundOpacity === 1.0 ? mainView.backgroundColor : "transparent"
                     border.color: "transparent"
