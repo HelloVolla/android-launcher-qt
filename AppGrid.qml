@@ -291,19 +291,20 @@ LauncherPage {
         contentHeight: appLauncherColumn.height
 
         property bool searchPullDownTriggered: false
+
         onMovementStarted: searchPullDownTriggered = false
         onVerticalOvershootChanged: {
-            if (moving && verticalOvershoot < -80) {
+            if (mainView.useOneHandedOperation && moving && verticalOvershoot < -80) {
                 searchPullDownTriggered = true
             }
         }
         onContentYChanged: {
-            if (moving && contentY < originY - 80) {
+            if (mainView.useOneHandedOperation && moving && contentY < originY - 80) {
                 searchPullDownTriggered = true
             }
         }
         onMovementEnded: {
-            if (searchPullDownTriggered || contentY < originY - 80 || verticalOvershoot < -80) {
+            if (mainView.useOneHandedOperation && (searchPullDownTriggered || contentY < originY - 80 || verticalOvershoot < -80)) {
                 Qt.callLater(function() {
                     if (textInputField.activeFocus) {
                         textInputField.focus = false

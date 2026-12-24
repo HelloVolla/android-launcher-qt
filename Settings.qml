@@ -1351,6 +1351,16 @@ LauncherPage {
                         designSettingsItemColumn.checkboxes.push(object)
 
                         component = Qt.createComponent("/Checkbox.qml", designSettingsItemColumn)
+                        properties["actionId"] = "oneHandedOperation"
+                        properties["text"] = qsTr("Swipe down for text input")
+                        properties["checked"] = designSettings.leftHandedMenu
+                        properties["accentColor"] = mainView.accentColor
+                        properties["fontFamilyName"] = regularFont.name
+                        object = component.createObject(designSettingsItemColumn, properties)
+                        object.activeCheckbox = true
+                        designSettingsItemColumn.checkboxes.push(object)
+
+                        component = Qt.createComponent("/Checkbox.qml", designSettingsItemColumn)
                         properties["actionId"] = "keepLockscreenWallpaper"
                         properties["text"] = qsTr("Keep the wallpaper unchanged")
                         properties["checked"] = designSettings.leftHandedMenu
@@ -1407,6 +1417,10 @@ LauncherPage {
                             designSettings.leftHandedMenu = active
                             designSettings.sync()
                             mainView.updateSettings("leftHandedMenu", active)
+                        } else if (actionId === "oneHandedOperation") {
+                            designSettings.oneHandedOperation = active
+                            designSettings.sync()
+                            mainView.updateSettings("oneHandedOperation", active)
                         } else if (actionId === "keepLockscreenWallpaper") {
                             designSettings.keepLockscreenWallpaper = active
                             designSettings.sync()
@@ -1440,6 +1454,7 @@ LauncherPage {
                     property bool useHapticMenus: true
                     property bool showAppNames: true
                     property bool leftHandedMenu: false
+                    property bool oneHandedOperation: true
                     property bool keepLockscreenWallpaper: false
                     property double blurEffect: 30
                 }
