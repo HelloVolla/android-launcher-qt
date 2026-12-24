@@ -28,10 +28,9 @@ Item {
         Item {
             width: 160
             height: 160
-            anchors.leftMargin: 10
-            anchors.topMargin: 10
-            anchors.fill: parent
-            anchors.right: parent.right
+            anchors.centerIn: parent
+            scale: Math.min(clock.width / 160, clock.height / 160)
+            transformOrigin: Item.Center
 
             Image { id: background; width: 160; height: 160;
                 source: mainView.backgroundColor === "white" ? "images/Clock_01_black.png" : "images/Clock_01_white.png"

@@ -4,6 +4,7 @@ import QtQuick.Controls.Styles 1.4
 import QtQuick.Window 2.2
 import QtQuick.Controls.Universal 2.12
 import QtGraphicalEffects 1.12
+import AndroidNative 1.0 as AN
 
 
 Popup {
@@ -15,6 +16,12 @@ Popup {
     modal: true
     dim: false
     closePolicy: Popup.NoAutoClose
+    onAboutToShow: AN.SystemDispatcher.dispatch(
+                  "volla.launcher.androidWidget.modalVisibility",
+                  {"id": "onboarding", "visible": true})
+    onClosed: AN.SystemDispatcher.dispatch(
+                  "volla.launcher.androidWidget.modalVisibility",
+                  {"id": "onboarding", "visible": false})
 
     property var mainView
     property int innerSpacing

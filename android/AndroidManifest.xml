@@ -12,7 +12,7 @@
 
     <supports-screens android:largeScreens="true" android:normalScreens="true" android:anyDensity="true" android:smallScreens="true"/>
 
-    <application android:grantUriPermissions="true" android:hardwareAccelerated="true" android:name="org.qtproject.qt5.android.bindings.QtApplication" android:label="Volla" android:icon="@drawable/icon">
+    <application android:allowBackup="true" android:grantUriPermissions="true" android:hardwareAccelerated="true" android:name="org.qtproject.qt5.android.bindings.QtApplication" android:label="Volla" android:icon="@drawable/icon">
 
         <!-- org.qtproject.qt5.android.bindings.QtActivity -->
 
@@ -145,6 +145,7 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
+    <uses-permission android:name="android.permission.BIND_APPWIDGET"/>
 
     <uses-permission android:name="android.permission.INTERNET"/>
 
