@@ -261,6 +261,7 @@ ApplicationWindow {
         property bool useColoredIcons: settings.useColoredIcons
         property bool isTablet: Screen.desktopAvailableWidth > 520
         property bool useLeftHandedMenu: settings.leftHandedMenu
+        property bool useOneHandedOperation: settings.oneHandedOperation
         property int maxTitleLength: 120
 
         property string searchEngineName
@@ -1033,6 +1034,9 @@ ApplicationWindow {
                 springboardLoader.active = true
                 if (mainView.isTablet) AN.SystemDispatcher.dispatch("volla.launcher.runningAppsAction", {})
                 springboard.children[0].item.updateShortcuts(getActions())
+            } else if (key === "oneHandedOperation") {
+                settings.oneHandedOperation = value
+                mainView.useOneHandedOperation = value
             } else if (key === "showAppsAtStartup") {
                 settings.showAppsAtStartup = value
             } else if (key === "activateSignal") {
@@ -1311,6 +1315,7 @@ ApplicationWindow {
         property bool showAppsAtStartup: false
         property bool useHapticMenus: true
         property bool leftHandedMenu: false
+        property bool oneHandedOperation: true
         property double blurEffect: 60.0
         property double lastContactsCheck: 0.0
         property string customAccentColor: ""
