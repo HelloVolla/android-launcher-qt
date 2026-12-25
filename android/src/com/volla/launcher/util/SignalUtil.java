@@ -6,7 +6,7 @@ import android.util.Log;
 import java.util.Map;
 import java.util.List;
 import java.util.LinkedList;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;

@@ -1,18 +1,16 @@
 buildscript {
     repositories {
         google()
-        jcenter()
         mavenCentral()
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.2.0'
+        classpath 'com.android.tools.build:gradle:7.4.1'
     }
 }
 
 repositories {
     google()
-    jcenter()
     mavenCentral()
 }
 
@@ -27,9 +25,10 @@ apply plugin: 'com.android.application'
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
     implementation 'com.chimbori.crux:crux:2.2.0'
-    compile 'com.klinkerapps:android-smsmms:5.2.6'
+    // crux only has jsoup as a runtime dependency, but ArticleParser uses its types
+    implementation 'org.jsoup:jsoup:1.9.2'
+    implementation 'com.klinkerapps:android-smsmms:5.2.6'
     implementation 'androidx.appcompat:appcompat:1.2.0'
-    compile 'com.klinkerapps:android-smsmms:5.2.6'
     def room_version = "2.4.2"
     implementation "androidx.room:room-runtime:$room_version"
     annotationProcessor "androidx.room:room-compiler:$room_version"
@@ -56,7 +55,7 @@ android {
      * Changing them manually might break the compilation!
      *******************************************************/
 
-    compileSdkVersion 30
+    compileSdkVersion 31
 
     defaultConfig {
 
@@ -69,6 +68,9 @@ android {
     }
 
     buildToolsVersion androidBuildToolsVersion
+
+    // Qt loads its libraries from the native library dir, so they need to be extracted
+    packagingOptions.jniLibs.useLegacyPackaging true
 
     sourceSets {
         main {

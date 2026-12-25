@@ -1,6 +1,9 @@
-QT += quick androidextras
+# core-private: runtime permissions (qandroidextras_p.h)
+# shadertools: needed by the Qt5Compat.GraphicalEffects plugin, androiddeployqt
+# only bundles it when the app links it
+QT += quick core-private shadertools
 
-CONFIG += c++11 lrelease embed_translations
+CONFIG += c++17 lrelease embed_translations
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings

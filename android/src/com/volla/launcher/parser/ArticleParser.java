@@ -4,7 +4,7 @@ import androidnative.SystemDispatcher;
 import android.util.Log;
 import java.util.Map;
 import java.util.HashMap;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import com.chimbori.crux.articles.ArticleExtractor;
 import com.chimbori.crux.articles.Article;
 

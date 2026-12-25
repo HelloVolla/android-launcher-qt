@@ -15,7 +15,7 @@ import android.util.Log;
 import java.util.Map;
 import java.util.HashMap;
 import java.io.ByteArrayOutputStream;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 
 public class WallpaperWorker {
 

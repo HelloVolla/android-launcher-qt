@@ -8,7 +8,7 @@ import android.os.VibrationEffect;
 import android.os.Build;
 import android.content.Context;
 import java.util.Map;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 
 public class VibrationUtil {
 

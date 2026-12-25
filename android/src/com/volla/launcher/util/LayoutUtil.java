@@ -26,7 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import com.volla.launcher.R;
 import com.volla.launcher.util.OverlayReflect;
 

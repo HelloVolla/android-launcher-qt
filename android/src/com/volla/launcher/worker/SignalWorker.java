@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.ArrayList;
 import android.content.Intent;
 import java.util.LinkedList;
-import org.qtproject.qt5.android.QtNative;
+import org.qtproject.qt.android.QtNative;
 import androidx.lifecycle.ViewModelProvider;
 import com.volla.launcher.repository.MessageRepository;
 import com.volla.launcher.repository.MainViewModel;

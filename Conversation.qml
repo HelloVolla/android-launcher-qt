@@ -1,9 +1,8 @@
 import QtQuick 2.12
 import QtQuick.Controls 2.5
 import QtQuick.Window 2.2
-import QtQuick.XmlListModel 2.12
 import QtQuick.Controls.Universal 2.12
-import QtGraphicalEffects 1.12
+import Qt5Compat.GraphicalEffects
 import AndroidNative 1.0 as AN
 
 LauncherPage {
@@ -39,7 +38,7 @@ LauncherPage {
     Connections {
         target: Qt.inputMethod
 
-        onKeyboardRectangleChanged: {
+        function onKeyboardRectangleChanged() {
             console.debug("Conversation | Keyboard rectangle: " + Qt.inputMethod.keyboardRectangle)
 
             var delta = Qt.inputMethod.keyboardRectangle.height === 0
@@ -853,7 +852,7 @@ LauncherPage {
 
     Connections {
         target: AN.SystemDispatcher
-        onDispatched: {
+        function onDispatched(type, message) {
             if (type === "volla.launcher.conversationResponse") {
                 console.log("Conversation | onDispatched: " + type)
                 conversationPage.messages = conversationPage.messages.concat(message["messages"])

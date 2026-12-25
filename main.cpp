@@ -1,6 +1,6 @@
 #include <QtGui>
 #include <QtQuick>
-#include <QtAndroidExtras/QtAndroid>
+#include <QtCore/private/qandroidextras_p.h>
 
 #include "fileio.h"
 
@@ -9,8 +9,6 @@
 #include "AndroidNative/environment.h"
 #include "AndroidNative/debug.h"
 #include "AndroidNative/mediascannerconnection.h"
-#include <QtAndroidExtras/QAndroidJniObject>
-#include <QtAndroidExtras/QAndroidJniEnvironment>
 
 const QVector<QString> permissions({"android.permission.READ_CONTACTS",
                                     "android.permission.WRITE_CONTACTS",
@@ -38,12 +36,29 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void*) {
 
     return JNI_VERSION_1_6;
 }
+
+// Qt 6 only offers an asynchronous permission API, so ask for one permission
+// after the other instead of blocking main() like requestPermissionsSync() did.
+static void requestPermissions(qsizetype index = 0)
+{
+    if (index >= permissions.size())
+        return;
+
+    const QString permission = permissions.at(index);
+    QtAndroidPrivate::checkPermission(permission).then(qApp, [=](QtAndroidPrivate::PermissionResult result) {
+        if (result == QtAndroidPrivate::Authorized) {
+            requestPermissions(index + 1);
+            return;
+        }
+        QtAndroidPrivate::requestPermission(permission).then(qApp, [=](QtAndroidPrivate::PermissionResult) {
+            requestPermissions(index + 1);
+        });
+    });
+}
 #endif
 
 int main(int argc, char *argv[])
 {
-    QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-
     QGuiApplication app(argc, argv);
     app.setOrganizationName("Hallo Welt Systeme UG");
     app.setOrganizationDomain("volla.online");
@@ -85,16 +100,9 @@ int main(int argc, char *argv[])
 
     engine.load(url);
 
-    QtAndroid::hideSplashScreen();
+    QNativeInterface::QAndroidApplication::hideSplashScreen();
 
-    for (const QString &permission : permissions){
-        auto result = QtAndroid::checkPermission(permission);
-        if (result == QtAndroid::PermissionResult::Denied){
-            auto resultHash = QtAndroid::requestPermissionsSync(QStringList({permission}));
-            if(resultHash[permission] == QtAndroid::PermissionResult::Denied)
-                return 0;
-        }
-    }
+    requestPermissions();
 
     return app.exec();
 }

@@ -10,6 +10,7 @@ MenuItem {
     property double innerSpacing
     property double labelPointSize
     property double labelWidth
+    property string fontFamilyName
 
     anchors.margins: innerSpacing
     font.pointSize: labelPointSize
